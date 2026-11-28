@@ -67,7 +67,7 @@ def invalid_reasons(f: RunFacts) -> list[str]:
         reasons.append(f"Docker VM memory {gib:.1f} GiB is below the 12 GB minimum")
     if not f.usage_report_disabled:
         reasons.append("k6 usage reporting was not disabled")
-    reasons += [f"during the run: {e}" for e in f.events_during_run]
+    reasons += [f"during the reset or run: {e}" for e in f.events_during_run]
     if not f.display_sleep_prevented:
         reasons.append("display/system sleep was not prevented (caffeinate)")
     return reasons

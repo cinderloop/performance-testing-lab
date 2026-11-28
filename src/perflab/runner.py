@@ -289,7 +289,9 @@ def run(opts: RunOptions) -> int:
     container = f"k6-{run_id}"
     started = datetime.now(UTC)
     commit, dirty = git_state()  # before the run directory exists
-    caffeinate = subprocess.Popen(["caffeinate", "-d", "-i", "-w", str(os.getpid())])
+    # -s: no system sleep on AC. -i alone didn't stop an "Idle Sleep" seconds after it started
+    # (2026-11-28, display already off), so all three are held from before the reset.
+    caffeinate = subprocess.Popen(["caffeinate", "-d", "-i", "-s", "-w", str(os.getpid())])
 
     reset_report: dict[str, Any] = {"ran": False}
     reset_failures: list[str] = []
@@ -316,6 +318,8 @@ def run(opts: RunOptions) -> int:
         docker_memory_bytes=int(dfacts["vm_memory_bytes"] or 0),
         usage_report_disabled=True,
         display_sleep_prevented=caffeinate.poll() is None,
+        # from the start, so a sleep during the reset (which measures idle CPU) counts too
+        events_during_run=conditions.power_log_events(started, datetime.now(UTC)),
     )
     pre_reasons = invalid_reasons(facts_pre)
     if opts.require_valid and pre_reasons:
@@ -380,7 +384,7 @@ def run(opts: RunOptions) -> int:
         facts_pre,
         conditions_after=after,
         display_sleep_prevented=display_ok,
-        events_during_run=conditions.power_log_events(k6_started, datetime.now(UTC)),
+        events_during_run=conditions.power_log_events(started, datetime.now(UTC)),
     )
     reasons = invalid_reasons(facts)
 
