@@ -1,0 +1,19 @@
+{
+  "plan": {
+    "scenario": "breakpoint",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "ramp",
+        "durationS": 1800,
+        "targetPerMin": 6000,
+        "startS": 0,
+        "endS": 1800,
+        "startPerMin": 0
+      }
+    ],
+    "totalS": 1800
+  },
+  "t0Ms": 1795905859267
+}
