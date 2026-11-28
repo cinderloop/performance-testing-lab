@@ -1,0 +1,27 @@
+{
+  "plan": {
+    "scenario": "load",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "ramp_up",
+        "durationS": 120,
+        "targetPerMin": 1186,
+        "startS": 0,
+        "endS": 120,
+        "startPerMin": 0
+      },
+      {
+        "name": "steady",
+        "durationS": 600,
+        "targetPerMin": 1186,
+        "startS": 120,
+        "endS": 720,
+        "startPerMin": 1186
+      }
+    ],
+    "totalS": 720
+  },
+  "t0Ms": 1795907186644
+}
