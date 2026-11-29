@@ -30,3 +30,9 @@ Run k6 **in a container on the `opentelemetry-demo` network**, pinned by digest,
 - Results aren't comparable with native runs. The manifest records `k6_location`.
 - k6 writes raw output to a bind-mounted `results/<run-id>/` directory.
 - Native k6 is still documented as an alternative for people without Docker networking access. It needs a pinned release binary, not Homebrew.
+
+## Amendment 2026-11-29 (Phase 2): DNS caching
+
+On the demo network, a restarted container can come back on a **new IP**. In stress run `20261129T001012Z-stress-c600`, frontend-proxy was OOM-killed at 4449 sessions/min and restarted in milliseconds on a new address. k6 caches DNS for 5 minutes by default, so it kept dialling the old IP: 113,608 "connection refused" errors over 143 s, which measured k6's cache, not the system.
+
+All lab scripts now set `dns: { ttl: "1s" }` (`k6/lib/options.ts`). Connections are kept alive, so the extra lookups to Docker's embedded DNS are rare. A real browser caches DNS for about a minute, but real shoppers reach a stable load-balancer address, not a container IP, so a short TTL is closer to what they'd see. Runs from before this change are only affected when a container they target restarted mid-run. That happened only in that stress run, which is kept and labelled.

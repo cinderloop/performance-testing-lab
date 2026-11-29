@@ -38,5 +38,10 @@ export function labOptions(config: LabConfig, own: Options): Options {
     thresholds: { ...SUMMARY_SUBMETRICS, ...own.thresholds },
     // Don't follow redirects silently: a redirect is a different request, tagged and counted.
     maxRedirects: 0,
+    // k6 caches DNS for 5 min by default. When a container restarts it can come back on a new IP
+    // (frontend-proxy did, in stress run 20261129T001012Z-stress-c600), and k6 then keeps dialling
+    // the dead address: errors that measure the load generator, not the system. Re-resolve every
+    // second through Docker's DNS; connections are kept alive, so lookups stay rare.
+    dns: { ttl: "1s", select: "random", policy: "preferIPv4" },
   };
 }

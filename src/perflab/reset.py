@@ -186,6 +186,23 @@ def _prom_by_service(metric: str) -> dict[str, float]:
     return out
 
 
+def _go_memory_readings(wait_s: float = 30.0) -> tuple[dict[str, float], dict[str, float]]:
+    """Both Go memory metrics for every gated service, waiting for a first export if needed.
+
+    A service recreated by the reset exports its first SDK metrics up to one interval (10 s)
+    after it starts, so a single query can land before that (seen 2026-11-29 for checkout).
+    """
+    deadline = time.monotonic() + wait_s
+    while True:
+        used = _prom_by_service("go_memory_used_bytes")
+        limit = _prom_by_service("go_memory_limit_bytes")
+        if all(s in used and s in limit for s in compose.GATED_GO_SERVICES):
+            return used, limit
+        if time.monotonic() >= deadline:
+            return used, limit
+        time.sleep(2)
+
+
 def pristine_flags() -> dict[str, Any]:
     raw = subprocess.run(
         ["git", "-C", str(UPSTREAM_DIR), "show", f"HEAD:{FLAGS_FILE}"],
@@ -293,11 +310,7 @@ def reset(log: bool = True) -> ResetReport:
 
     say("6/6 health gate (ADR 0003)")
     report.checks.extend(check_gc_gate(report.idle_cores))
-    report.checks.extend(
-        check_go_memory(
-            _prom_by_service("go_memory_used_bytes"), _prom_by_service("go_memory_limit_bytes")
-        )
-    )
+    report.checks.extend(check_go_memory(*_go_memory_readings()))
 
     report.finished_at = datetime.now(UTC).isoformat()
     say(f"{'PASSED' if report.passed else 'FAILED'} in {round(time.monotonic() - t0)}s")
