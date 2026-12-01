@@ -1,0 +1,9 @@
+run 20261201T153458Z-spike-4907: 756.1 s
+  requests                   270629 (357.9/s)
+  failed requests            2496 (0.92%)
+  duration, successes        n=268133  med=1.7  p95=18.1  p99=129.1  max=2062.6 ms
+  duration, failures         n=2496  med=66.2  p95=625.4  p99=783.9  max=1558.4 ms
+  checks passed              495999/500956
+  iterations                 16976, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)

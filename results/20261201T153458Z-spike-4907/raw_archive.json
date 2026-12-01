@@ -1,0 +1,9 @@
+{
+  "file": "k6-raw.json.gz",
+  "bytes": 38199380,
+  "sha256": "78823d925d7980c3600680fe40f9f2c5efc246b35ccf4041ba536ef97d296431",
+  "committed": false,
+  "where": "GitHub Release asset for the phase (see docs/scenarios.md); local copy kept",
+  "compact_file": "samples.csv.gz",
+  "compact_rows": 287605
+}
