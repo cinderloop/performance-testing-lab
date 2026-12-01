@@ -38,6 +38,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy
       - run: uv run pytest
+      - name: Dashboards match src/perflab/dashboards.py
+        run: uv run perflab dashboards --check
 
   demo-config:
     name: k6 inspect, guard in k6, loopback-only ports
