@@ -27,14 +27,17 @@ JAEGER_SEARCH = (
     "http://localhost:8080/jaeger/ui/search?service=frontend-proxy"
     "&start=${__from}000&end=${__to}000&limit=50"
 )
-W = "$__rate_interval"
+# Fixed rate window. Grafana's $__rate_interval is 4 x the datasource's scrape interval, which
+# upstream declares as 60 s, so it came out at 4 min and smeared a 1-min spike over 4 min. All lab
+# series arrive every 10 s, so 30 s always holds three samples.
+W = "30s"
 K6 = 'job="k6", run_id=~"$run_id"'
 APP = 'container_name!~"k6-.*"'
 
 INTERVAL_NOTE = {
-    "k6": "k6 OTLP metrics, exported every 10 s.",
-    "span": "Span metrics from traces (collector span_metrics connector), flushed every 10 s.",
-    "docker": "docker_stats receiver, every 10 s.",
+    "k6": "k6 OTLP metrics, exported every 10 s; rates over 30 s.",
+    "span": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s.",
+    "docker": "docker_stats receiver, every 10 s; rates over 30 s.",
 }
 BUCKET_NOTE = (
     " Percentiles are interpolated within histogram buckets, so they're approximate; "
@@ -221,9 +224,12 @@ def _k6_quantile(q: float, by: str, ok: str) -> str:
 SERVER = 'span_kind=~"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER"'
 SVC = 'service_name=~"$service"'
 SPAN_RATE = f"sum by (service_name) (rate(traces_span_metrics_calls_total{{{SERVER}, {SVC}}}[{W}]))"
+MIN_SPAN_RATE = (
+    1  # spans/s; below this one error span reads as 100% (accounting, a stalled frontend)
+)
 SPAN_ERR = (
     f"(sum by (service_name) (rate(traces_span_metrics_calls_total{{{SERVER}, {SVC}, "
-    f'status_code="STATUS_CODE_ERROR"}}[{W}])) or {SPAN_RATE} * 0) / {SPAN_RATE}'
+    f'status_code="STATUS_CODE_ERROR"}}[{W}])) or {SPAN_RATE} * 0) / ({SPAN_RATE} > {MIN_SPAN_RATE})'
 )
 
 
@@ -440,7 +446,9 @@ def red() -> dict[str, Any]:
                         "Error rate (error spans / all)",
                         [(SPAN_ERR, "{{service_name}}")],
                         "percentunit",
-                        d + " A span counts as an error when its status is ERROR.",
+                        d
+                        + " A span counts as an error when its status is ERROR. Only services with"
+                        f" at least {MIN_SPAN_RATE} span/s are shown, so a lone error isn't 100%.",
                         thresholds=[(0.01, "red")],
                         max=1,
                         links=[
@@ -648,7 +656,8 @@ def overview() -> dict[str, Any]:
                             ),
                         ],
                         "percentunit",
-                        INTERVAL_NOTE["span"],
+                        INTERVAL_NOTE["span"]
+                        + f" Services with at least {MIN_SPAN_RATE} span/s only.",
                         w=8,
                         max=1,
                     ),

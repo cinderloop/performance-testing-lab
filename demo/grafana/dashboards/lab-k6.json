@@ -58,7 +58,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Dropped sessions mean the open model couldn't start a session on time.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Dropped sessions mean the open model couldn't start a session on time.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -108,7 +108,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum(rate(k6_iterations_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval])) * 60",
+          "expr": "sum(rate(k6_iterations_total{job=\"k6\", run_id=~\"$run_id\"}[30s])) * 60",
           "legendFormat": "completed",
           "refId": "A"
         },
@@ -117,7 +117,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum(rate(k6_dropped_iterations_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval])) * 60",
+          "expr": "sum(rate(k6_dropped_iterations_total{job=\"k6\", run_id=~\"$run_id\"}[30s])) * 60",
           "legendFormat": "dropped (no free VU)",
           "refId": "B"
         }
@@ -130,7 +130,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -202,7 +202,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -252,7 +252,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (endpoint_group) (rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval]))",
+          "expr": "sum by (endpoint_group) (rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\"}[30s]))",
           "legendFormat": "{{endpoint_group}}",
           "refId": "A"
         }
@@ -265,7 +265,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. A request fails when its status isn't the one declared as success (k6/lib/http.ts).",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. A request fails when its status isn't the one declared as success (k6/lib/http.ts).",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -329,7 +329,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "(sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\", condition=\"nonzero\"}[$__rate_interval])) or sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval])) * 0) / sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval]))",
+          "expr": "(sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\", condition=\"nonzero\"}[30s])) or sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[30s])) * 0) / sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[30s]))",
           "legendFormat": "error rate",
           "refId": "A"
         }
@@ -355,7 +355,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -405,7 +405,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[30s])))",
           "legendFormat": "p50",
           "refId": "A"
         },
@@ -414,7 +414,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[30s])))",
           "legendFormat": "p95",
           "refId": "B"
         },
@@ -423,7 +423,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[30s])))",
           "legendFormat": "p99",
           "refId": "C"
         }
@@ -436,7 +436,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers. Provisional limits: page 1000 ms, api 500, flags 500.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers. Provisional limits: page 1000 ms, api 500, flags 500.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -503,7 +503,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, endpoint_group) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, endpoint_group) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[30s])))",
           "legendFormat": "{{endpoint_group}}",
           "refId": "A"
         }
@@ -516,7 +516,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers. Fast failures (refused, 500) and slow ones (10 s timeouts) look very different here; that's why they're never mixed with successes.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers. Fast failures (refused, 500) and slow ones (10 s timeouts) look very different here; that's why they're never mixed with successes.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -566,7 +566,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.5, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"false\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"false\"}[30s])))",
           "legendFormat": "p50",
           "refId": "A"
         },
@@ -575,7 +575,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"false\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"false\"}[30s])))",
           "legendFormat": "p95",
           "refId": "B"
         }
@@ -588,7 +588,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -638,7 +638,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, name) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, name) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[30s])))",
           "legendFormat": "{{name}}",
           "refId": "A"
         }
@@ -664,7 +664,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Status 0 means no HTTP response: 1050 timeout, 1212 connection refused, 1220 connection reset.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Status 0 means no HTTP response: 1050 timeout, 1212 connection refused, 1220 connection reset.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -720,7 +720,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (status, error_code) (rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\", expected_response=\"false\"}[$__rate_interval]))",
+          "expr": "sum by (status, error_code) (rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\", expected_response=\"false\"}[30s]))",
           "legendFormat": "{{status}} / {{error_code}}",
           "refId": "A"
         }
@@ -733,7 +733,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. The request timeout is 10 s (ADR 0008).",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. The request timeout is 10 s (ADR 0008).",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -783,7 +783,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum(rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\", error_code=\"1050\"}[$__rate_interval]))",
+          "expr": "sum(rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\", error_code=\"1050\"}[30s]))",
           "legendFormat": "timeouts",
           "refId": "A"
         }
@@ -796,7 +796,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. A check fails when a response is wrong even with a success status.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. A check fails when a response is wrong even with a success status.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -846,7 +846,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (check) (rate(k6_checks_total{job=\"k6\", run_id=~\"$run_id\", condition=\"zero\"}[$__rate_interval]))",
+          "expr": "sum by (check) (rate(k6_checks_total{job=\"k6\", run_id=~\"$run_id\", condition=\"zero\"}[30s]))",
           "legendFormat": "{{check}}",
           "refId": "A"
         }
@@ -872,7 +872,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s. If k6 saturates its CPU, its own timing is wrong.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s. If k6 saturates its CPU, its own timing is wrong.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -922,7 +922,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (container_name) (rate(container_cpu_usage_nanoseconds_total{container_name=~\"k6-.*\"}[$__rate_interval])) / 1e9",
+          "expr": "sum by (container_name) (rate(container_cpu_usage_nanoseconds_total{container_name=~\"k6-.*\"}[30s])) / 1e9",
           "legendFormat": "{{container_name}}",
           "refId": "A"
         }
@@ -935,7 +935,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {

@@ -58,7 +58,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s. A container at 100% is about to be OOM-killed (or have a process killed).",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s. A container at 100% is about to be OOM-killed (or have a process killed).",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -139,7 +139,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s. Each restart here was a kill at the memory limit in Phase 2.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s. Each restart here was a kill at the memory limit in Phase 2.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -202,7 +202,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -265,7 +265,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -341,7 +341,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s. The Docker VM has 16 vCPUs, shared by every container and k6.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s. The Docker VM has 16 vCPUs, shared by every container and k6.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -391,7 +391,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (container_name) (rate(container_cpu_usage_nanoseconds_total{container_name=~\"$container\"}[$__rate_interval])) / 1e9",
+          "expr": "sum by (container_name) (rate(container_cpu_usage_nanoseconds_total{container_name=~\"$container\"}[30s])) / 1e9",
           "legendFormat": "{{container_name}}",
           "refId": "A"
         }
@@ -404,7 +404,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s. Zero unless a CPU limit is set (Phase 4.6, Phase 5).",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s. Zero unless a CPU limit is set (Phase 4.6, Phase 5).",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -454,7 +454,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (container_name) (rate(container_cpu_throttling_data_throttled_time_nanoseconds_total{container_name=~\"$container\"}[$__rate_interval])) / 1e9",
+          "expr": "sum by (container_name) (rate(container_cpu_throttling_data_throttled_time_nanoseconds_total{container_name=~\"$container\"}[30s])) / 1e9",
           "legendFormat": "{{container_name}}",
           "refId": "A"
         }
@@ -480,7 +480,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -530,7 +530,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (container_name) (rate(container_network_io_usage_rx_bytes_total{container_name=~\"$container\"}[$__rate_interval]))",
+          "expr": "sum by (container_name) (rate(container_network_io_usage_rx_bytes_total{container_name=~\"$container\"}[30s]))",
           "legendFormat": "{{container_name}}",
           "refId": "A"
         }
@@ -543,7 +543,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -593,7 +593,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (container_name) (rate(container_network_io_usage_rx_dropped_total{container_name=~\"$container\"}[$__rate_interval]) + rate(container_network_io_usage_tx_dropped_total{container_name=~\"$container\"}[$__rate_interval]))",
+          "expr": "sum by (container_name) (rate(container_network_io_usage_rx_dropped_total{container_name=~\"$container\"}[30s]) + rate(container_network_io_usage_tx_dropped_total{container_name=~\"$container\"}[30s]))",
           "legendFormat": "{{container_name}}",
           "refId": "A"
         }

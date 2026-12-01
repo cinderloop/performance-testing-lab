@@ -58,7 +58,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -108,7 +108,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval]))",
+          "expr": "sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s]))",
           "legendFormat": "{{service_name}}",
           "refId": "A"
         }
@@ -121,7 +121,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s. A span counts as an error when its status is ERROR.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s. A span counts as an error when its status is ERROR. Only services with at least 1 span/s are shown, so a lone error isn't 100%.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -191,7 +191,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "(sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\", status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) or sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval])) * 0) / sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval]))",
+          "expr": "(sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\", status_code=\"STATUS_CODE_ERROR\"}[30s])) or sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])) * 0) / (sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])) > 1)",
           "legendFormat": "{{service_name}}",
           "refId": "A"
         }
@@ -204,7 +204,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -254,7 +254,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])))",
           "legendFormat": "{{service_name}}",
           "refId": "A"
         }
@@ -267,7 +267,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -317,7 +317,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.5, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.5, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])))",
           "legendFormat": "{{service_name}}",
           "refId": "A"
         }
@@ -343,7 +343,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s. Instant values over the last rate window.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s. Instant values over the last rate window.",
       "fieldConfig": {
         "defaults": {
           "links": [],
@@ -365,7 +365,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval]))",
+          "expr": "sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s]))",
           "format": "table",
           "instant": true,
           "legendFormat": "rate",
@@ -376,7 +376,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "(sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\", status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) or sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval])) * 0) / sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval]))",
+          "expr": "(sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\", status_code=\"STATUS_CODE_ERROR\"}[30s])) or sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])) * 0) / (sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])) > 1)",
           "format": "table",
           "instant": true,
           "legendFormat": "errors",
@@ -387,7 +387,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\"$service\"}[30s])))",
           "format": "table",
           "instant": true,
           "legendFormat": "p95 ms",

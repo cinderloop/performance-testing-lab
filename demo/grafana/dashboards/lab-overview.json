@@ -58,7 +58,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -108,7 +108,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "sum(rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval]))",
+          "expr": "sum(rate(k6_http_reqs_total{job=\"k6\", run_id=~\"$run_id\"}[30s]))",
           "legendFormat": "requests/s",
           "refId": "A"
         }
@@ -121,7 +121,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -185,7 +185,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "(sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\", condition=\"nonzero\"}[$__rate_interval])) or sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval])) * 0) / sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[$__rate_interval]))",
+          "expr": "(sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\", condition=\"nonzero\"}[30s])) or sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[30s])) * 0) / sum(rate(k6_http_req_failed_total{job=\"k6\", run_id=~\"$run_id\"}[30s]))",
           "legendFormat": "error rate",
           "refId": "A"
         }
@@ -198,7 +198,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -248,7 +248,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(k6_http_req_duration_milliseconds_bucket{job=\"k6\", run_id=~\"$run_id\", expected_response=\"true\"}[30s])))",
           "legendFormat": "p95",
           "refId": "A"
         }
@@ -274,7 +274,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s. Services with at least 1 span/s only.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -325,7 +325,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "topk(5, (sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\", status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) or sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\"}[$__rate_interval])) * 0) / sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\"}[$__rate_interval])))",
+          "expr": "topk(5, (sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\", status_code=\"STATUS_CODE_ERROR\"}[30s])) or sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\"}[30s])) * 0) / (sum by (service_name) (rate(traces_span_metrics_calls_total{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\"}[30s])) > 1))",
           "legendFormat": "{{service_name}}",
           "refId": "A"
         }
@@ -338,7 +338,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -419,7 +419,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -482,7 +482,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "docker_stats receiver, every 10 s.",
+      "description": "docker_stats receiver, every 10 s; rates over 30 s.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -532,7 +532,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "topk(8, sum by (container_name) (rate(container_cpu_usage_nanoseconds_total[$__rate_interval])) / 1e9)",
+          "expr": "topk(8, sum by (container_name) (rate(container_cpu_usage_nanoseconds_total[30s])) / 1e9)",
           "legendFormat": "{{container_name}}",
           "refId": "A"
         }
@@ -545,7 +545,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
+      "description": "Span metrics from traces (collector span_metrics connector), flushed every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -595,7 +595,7 @@
             "type": "prometheus",
             "uid": "webstore-metrics"
           },
-          "expr": "topk(5, histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\"}[$__rate_interval]))))",
+          "expr": "topk(5, histogram_quantile(0.95, sum by (le, service_name) (rate(traces_span_metrics_duration_milliseconds_bucket{span_kind=~\"SPAN_KIND_SERVER|SPAN_KIND_CONSUMER\", service_name=~\".*\"}[30s]))))",
           "legendFormat": "{{service_name}}",
           "refId": "A"
         }
