@@ -6,7 +6,10 @@
 #   by default. It is the only RED source for services whose SDKs export no metrics, and for
 #   frontend, whose SDK metric reader is hard-coded to 60 s. 10 s matches the SDK interval.
 # - docker_stats: container CPU/memory for USE analysis. 10 s is the receiver default; it is set
-#   explicitly so the manifest can state it as configured rather than assumed.
+#   explicitly so the manifest can state it as configured rather than assumed. Two optional metric
+#   groups are turned on for saturation (Phase 3, USE dashboard): restarts (every Phase 2 failure
+#   was a container killed at its memory limit and restarted) and CPU throttling (zero until an
+#   experiment sets a CPU limit, which upstream never does).
 connectors:
   span_metrics:
     metrics_flush_interval: 10s
@@ -14,3 +17,12 @@ connectors:
 receivers:
   docker_stats:
     collection_interval: 10s
+    metrics:
+      container.restarts:
+        enabled: true
+      container.cpu.throttling_data.periods:
+        enabled: true
+      container.cpu.throttling_data.throttled_periods:
+        enabled: true
+      container.cpu.throttling_data.throttled_time:
+        enabled: true

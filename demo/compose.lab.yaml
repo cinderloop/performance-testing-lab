@@ -114,6 +114,18 @@ services:
   # --- observability (kept across resets) ----------------------------------------
   grafana:
     ports: !reset []
+    # Upstream mounts its whole provisioning directory. Mounting the lab's files inside that bind
+    # mount would make Docker create mount points in demo/.upstream, so the pieces are mounted
+    # separately: upstream's datasources, alerting and dashboards, plus the lab's provider and
+    # generated dashboards (src/perflab/dashboards.py).
+    volumes: !override
+      - ./src/grafana/grafana.ini:/etc/grafana/grafana.ini
+      - ./src/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ./src/grafana/provisioning/alerting:/etc/grafana/provisioning/alerting
+      - ./src/grafana/provisioning/dashboards/demo.yaml:/etc/grafana/provisioning/dashboards/demo.yaml
+      - ./src/grafana/provisioning/dashboards/demo:/etc/grafana/provisioning/dashboards/demo
+      - ../grafana/lab-dashboards.yaml:/etc/grafana/provisioning/dashboards/lab.yaml:ro
+      - ../grafana/dashboards:/etc/grafana/provisioning/dashboards/lab:ro
   jaeger:
     ports: !reset []
   opensearch:

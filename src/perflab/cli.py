@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 from analysis import report
-from perflab import compose, traces
-from perflab.paths import K6_DIR, UPSTREAM_DIR, load_pin
+from perflab import compose, dashboards, traces
+from perflab.paths import K6_DIR, ROOT, UPSTREAM_DIR, load_pin
 from perflab.ports import port_violations, published_ports
 from perflab.reset import reset
 from perflab.runner import RunOptions, run
@@ -164,6 +164,18 @@ def cmd_traces(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dashboards(args: argparse.Namespace) -> int:
+    """Write the lab's Grafana dashboards, or (--check) fail if the committed JSON is stale."""
+    if args.check:
+        stale = dashboards.stale()
+        for name in stale:
+            print(f"stale: demo/grafana/dashboards/{name} (run: uv run perflab dashboards)")
+        return 1 if stale else 0
+    for path in dashboards.write():
+        print(f"wrote {path.relative_to(ROOT)}")
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     return run(
         RunOptions(
@@ -199,6 +211,9 @@ def main(argv: list[str] | None = None) -> int:
     rep = sub.add_parser("report", help="(re)build report.json for a run from its raw data")
     rep.add_argument("run_dir", help="results/<run-id>")
     rep.set_defaults(f=cmd_report)
+    dash = sub.add_parser("dashboards", help="generate the lab's Grafana dashboards")
+    dash.add_argument("--check", action="store_true", help="fail if the committed JSON is stale")
+    dash.set_defaults(f=cmd_dashboards)
     tr = sub.add_parser(
         "traces", help="save Jaeger traces of a run's failed and slowest requests (run on idle)"
     )

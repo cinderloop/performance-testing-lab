@@ -1,7 +1,7 @@
 # Every common action. `make help` lists them.
 SCENARIO ?= scenarios/smoke.ts
 
-.PHONY: help setup fetch up down reset ports run lint typecheck inspect test check format
+.PHONY: help setup fetch up down reset ports run lint typecheck inspect test check format dashboards dashboards-check
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -45,7 +45,13 @@ test: ## unit tests (Node test runner, pytest)
 	npm test
 	uv run pytest
 
-check: lint typecheck inspect test ports ## everything CI runs
+dashboards: ## regenerate the lab's Grafana dashboards (demo/grafana/dashboards)
+	uv run perflab dashboards
+
+dashboards-check: ## fail if the committed dashboards don't match src/perflab/dashboards.py
+	uv run perflab dashboards --check
+
+check: lint typecheck inspect test ports dashboards-check ## everything CI runs
 
 format: ## apply Prettier and ruff formatting
 	npm run format
