@@ -1,11 +1,19 @@
 import re
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from perflab.dockerapi import cores_between, parse_sample, parse_time
-from perflab.runner import code_changes, k6_command, make_run_id, script_env, service_settings
+from perflab.runner import (
+    code_changes,
+    k6_command,
+    make_run_id,
+    script_env,
+    service_settings,
+    unexpected_containers,
+)
 
 
 def stats(read: str, cpu_ns: int, usage: int = 100, inactive: int = 30) -> dict[str, object]:
@@ -120,3 +128,25 @@ def test_k6_metrics_go_to_the_demo_prometheus_only() -> None:
     # telemetry outputs are the raw file and OTLP to Prometheus, nothing else
     outs = [cmd[i + 1] for i, a in enumerate(cmd) if a == "--out"]
     assert outs == ["json=/results/k6-raw.json.gz", "opentelemetry"]
+
+
+def test_containers_outside_the_lab_config_are_unexpected() -> None:
+    def c(name: str, project: str, service: str) -> dict[str, Any]:
+        return {
+            "Names": [f"/{name}"],
+            "Labels": {
+                "com.docker.compose.project": project,
+                "com.docker.compose.service": service,
+            },
+        }
+
+    running = [
+        c("frontend", "otel-demo", "frontend"),
+        c("k6-r1", "", ""),
+        c("otel-ebpf-profiler", "otel-demo", "otel-ebpf-profiler"),  # same project, not lab config
+        c("toolshop-web-1", "toolshop", "web"),
+    ]
+    assert unexpected_containers(running, "otel-demo", {"frontend"}, "k6-r1") == [
+        "otel-ebpf-profiler",
+        "toolshop-web-1",
+    ]

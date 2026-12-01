@@ -184,14 +184,35 @@ def images_and_mismatches(
     return images, mismatches
 
 
-def other_containers(docker: Docker, k6_container: str) -> list[str]:
-    project = load_pin().compose_project
-    return sorted(
-        n.lstrip("/")
-        for c in docker.containers()
-        if c.get("Labels", {}).get("com.docker.compose.project") != project
-        for n in c.get("Names", [])
-        if n.lstrip("/") != k6_container
+def unexpected_containers(
+    containers: list[dict[str, Any]], project: str, services: set[str], k6_container: str
+) -> list[str]:
+    """Running containers that aren't this run's k6 or a service of the lab's compose config.
+
+    Checking only the compose project isn't enough: upstream's optional files (profiling, …) start
+    containers in the same project, and they change the system under test.
+    """
+    out = []
+    for c in containers:
+        labels = c.get("Labels", {})
+        names = [n.lstrip("/") for n in c.get("Names", [])]
+        if k6_container in names:
+            continue
+        lab = (
+            labels.get("com.docker.compose.project") == project
+            and labels.get("com.docker.compose.service") in services
+        )
+        if not lab:
+            out.extend(names)
+    return sorted(out)
+
+
+def other_containers(docker: Docker, k6_container: str, config: dict[str, Any]) -> list[str]:
+    return unexpected_containers(
+        docker.containers(),
+        load_pin().compose_project,
+        set(config.get("services", {})),
+        k6_container,
     )
 
 
@@ -328,7 +349,7 @@ def run(opts: RunOptions) -> int:
         loadgen_off=loadgen_off(docker),
         conditions_before=before,
         conditions_after=before,
-        other_containers=other_containers(docker, container),
+        other_containers=other_containers(docker, container, config),
         git_dirty_files=dirty,
         digest_mismatches=mismatches,
         docker_memory_bytes=int(dfacts["vm_memory_bytes"] or 0),

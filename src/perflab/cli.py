@@ -164,6 +164,33 @@ def cmd_traces(args: argparse.Namespace) -> int:
     return 0
 
 
+PROFILING_SERVICES = ("otel-ebpf-profiler", "firepit")
+
+
+def _profiling_args() -> list[str]:
+    return [
+        *compose.base_args(),
+        "-f",
+        str(UPSTREAM_DIR / "compose.profiling.yaml"),
+        "-f",
+        str(ROOT / "demo" / "compose.profiling.lab.yaml"),
+    ]
+
+
+def cmd_profiling(args: argparse.Namespace) -> int:
+    """Start or stop the opt-in eBPF profiler and its UI (never during a measured run)."""
+    if args.action == "up":
+        cmd = [*_profiling_args(), "up", "-d", "--no-deps", *PROFILING_SERVICES]
+    else:
+        cmd = [*_profiling_args(), "rm", "-fsv", *PROFILING_SERVICES]
+    code = subprocess.run(cmd, check=False).returncode
+    if code == 0 and args.action == "up":
+        print(
+            "profiles: http://localhost:8080/profiles/ (runs are invalid until: perflab profiling down)"
+        )
+    return code
+
+
 def cmd_annotate(args: argparse.Namespace) -> int:
     """(Re)post a run's phase annotations to Grafana."""
     print(f"posted {phase_marks.post(Path(args.run_dir))} phase annotations")
@@ -217,6 +244,11 @@ def main(argv: list[str] | None = None) -> int:
     rep = sub.add_parser("report", help="(re)build report.json for a run from its raw data")
     rep.add_argument("run_dir", help="results/<run-id>")
     rep.set_defaults(f=cmd_report)
+    prof = sub.add_parser(
+        "profiling", help="start/stop the opt-in eBPF profiler (not for baselines)"
+    )
+    prof.add_argument("action", choices=["up", "down"])
+    prof.set_defaults(f=cmd_profiling)
     ann = sub.add_parser("annotate", help="post a run's scenario phases to Grafana as annotations")
     ann.add_argument("run_dir", help="results/<run-id>")
     ann.set_defaults(f=cmd_annotate)

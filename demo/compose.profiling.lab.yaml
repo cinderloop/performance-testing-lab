@@ -1,0 +1,15 @@
+# Opt-in profiling (Phase 3, docs/observability.md#profiling). Never part of a baseline run:
+# `perflab run` marks a run invalid while either container is running.
+#
+# Used together with upstream's compose.profiling.yaml:
+#   uv run perflab profiling up    /    uv run perflab profiling down
+#
+# - images pinned by digest, like every other lab image
+# - firepit's port isn't published (upstream publishes it on all interfaces); its UI is reached
+#   through Envoy at http://localhost:8080/profiles/
+services:
+  otel-ebpf-profiler:
+    image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-ebpf-profiler:0.159.0@sha256:90d6b6536ce0283d706f7e7b6c45f534c65b140ff6ec456c19385e50a7d12b8e
+  firepit:
+    image: ghcr.io/florianl/firepit:v0.1.0@sha256:9f606474e10d70f6f36d2e807c524c3e82f388486dc5355d6be053453a24880f
+    ports: !reset []
