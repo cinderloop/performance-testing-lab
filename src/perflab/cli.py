@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from analysis import report
-from perflab import compose
+from perflab import compose, traces
 from perflab.paths import K6_DIR, UPSTREAM_DIR, load_pin
 from perflab.ports import port_violations, published_ports
 from perflab.reset import reset
@@ -151,6 +151,19 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_traces(args: argparse.Namespace) -> int:
+    """Save the traces of a run's failed and slowest requests that Jaeger still holds."""
+    run_dir = Path(args.run_dir)
+    summary = traces.save(run_dir)
+    print(json.dumps(summary, indent=2))
+    index = run_dir / traces.TRACES_DIR / "index.json"
+    if index.exists():
+        for e in json.loads(index.read_text())["lookups"]:
+            if e["in_jaeger"]:
+                print(f"{e['reason']:6} {e['name']:22} {float(e['value']):9.1f} ms  {e['url']}")
+    return 0
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     return run(
         RunOptions(
@@ -186,6 +199,11 @@ def main(argv: list[str] | None = None) -> int:
     rep = sub.add_parser("report", help="(re)build report.json for a run from its raw data")
     rep.add_argument("run_dir", help="results/<run-id>")
     rep.set_defaults(f=cmd_report)
+    tr = sub.add_parser(
+        "traces", help="save Jaeger traces of a run's failed and slowest requests (run on idle)"
+    )
+    tr.add_argument("run_dir", help="results/<run-id>")
+    tr.set_defaults(f=cmd_traces)
     run_p = sub.add_parser(
         "run", help="reset, run a k6 scenario in a container, write results/<run-id>/"
     )
