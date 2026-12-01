@@ -52,6 +52,7 @@ Upstream's memory limits are kept, except for these:
 | product-catalog, checkout | 20M, `GOMEMLIMIT=16MiB` | **64M, `GOMEMLIMIT=48MiB`** | GC death spiral at idle ([ADR 0003](decisions/0003-go-memory-limits.md)) |
 | opensearch | 1024M | 1536M | 99% of its limit at idle (spike §3) |
 | kafka | 620M | 800M | 93% of its limit at idle |
+| grafana | 175M | **512M, `GOMEMLIMIT=448MiB`** | 92% of its limit at idle; rendering a lab dashboard restarted it 7 times in 15 min (Phase 3). Not in the request path |
 
 No service has a CPU limit (upstream sets none), so any container can use all 16 vCPUs. Experiments that need saturation add CPU limits explicitly and record them. The manifest's `resource_limits` lists every service's effective limits.
 
@@ -64,17 +65,18 @@ No service has a CPU limit (upstream sets none), so any container can use all 16
 | App SDK metrics | **10 s** (`OTEL_METRIC_EXPORT_INTERVAL=10000`, measured 10 s) | accounting, ad, cart, checkout, fraud-detection, kafka, payment, product-catalog, recommendation |
 | frontend SDK metrics | **60 s** (measured) | frontend. Its `Instrumentation.js` builds the metric reader in code, so the env var can't change it, and changing it would mean overriding upstream source. Use span metrics for frontend RED. |
 | Span metrics (`traces_span_metrics_*`, from traces) | **10 s** (lab collector override, measured 10 s) | RED for every traced service, including those whose SDKs export no metrics (currency, email, quote, shipping, flagd, frontend-proxy …) |
-| `docker_stats` (container CPU, memory, network, block I/O) | **10 s** (explicit in the lab collector config, measured 10 s) | USE per container, including the k6 container |
-| k6 | not exported in Phase 1 | Phase 3 adds k6 → Prometheus (spike §10). Analysis always uses k6's raw output |
+| `docker_stats` (container CPU, memory, network, block I/O, restarts, CPU throttling) | **10 s** (explicit in the lab collector config, measured 10 s) | USE per container, including the k6 container. Restarts and throttling were enabled in Phase 3 |
+| k6 (`k6_*`) | **10 s** (`K6_OTEL_EXPORT_INTERVAL`, pushed over OTLP to Prometheus, Phase 3) | Live dashboards only. Analysis always uses k6's raw output ([ADR 0011](decisions/0011-observability.md)) |
 
 Consequence: **don't draw conclusions finer than 10 s from server-side data** (60 s for frontend SDK metrics). k6's raw data has per-request resolution. When comparing the two, align time windows explicitly. The manifest's `metric_intervals` records the configured values.
 
-**Known upstream noise:** Prometheus logs `empty data points … is dropped` every 10 s for some SDK self-metrics (`otel.sdk.span.started` and others). Those metrics are dropped; the rest of each batch is ingested. One batch (4 items) was rejected with HTTP 500 right after a collector restart. To revisit in Phase 3.
+**Known upstream noise:** Prometheus logs `empty data points … is dropped` every 10 s for some SDK self-metrics (`otel.sdk.span.started` and others). Those metrics are dropped; the rest of each batch is ingested. One batch (4 items) was rejected with HTTP 500 right after a collector restart. Still present in Phase 3 (26 log lines in 40 minutes); none of the dropped metrics is used by the lab.
 
 ## Tracing
 
 - Every SDK samples **100%** (no `OTEL_TRACES_SAMPLER` set: parent-based always-on).
-- Jaeger stores traces **in memory, capped at 25,000**, so under load old traces are evicted within minutes.
+- Jaeger stores traces **in memory, capped at 25,000**, so under load old traces are evicted within minutes (about 1 to 2 minutes at the spike's rate).
+- k6 sends a `traceparent` with its own trace ID on every request, and the runner saves the traces of failed and slowest requests after each run ([observability](observability.md)).
 - The collector also runs the `debug` exporter on every pipeline.
 
 All of this is observer overhead and is the subject of Phase 5.2. The manifest records the sampler per service and the Jaeger cap.

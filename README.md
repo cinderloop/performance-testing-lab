@@ -6,7 +6,7 @@ A local, reproducible lab for load testing the [OpenTelemetry Demo](https://gith
 
 Load is only ever sent to the local demo. A guard in every k6 script refuses any other host, and every tool is bound to `127.0.0.1`.
 
-**Status:** Phase 2 done: workload model, six scenarios and their baselines ([docs/scenarios.md](docs/scenarios.md)). Experiments come in later phases.
+**Status:** Phase 3 done: k6 metrics in Prometheus, a trace ID per request, dashboards as code, opt-in profiling ([docs/observability.md](docs/observability.md)). Phase 2: workload model, six scenarios and their baselines ([docs/scenarios.md](docs/scenarios.md)). Experiments come in later phases.
 
 ## Quick start
 
@@ -36,10 +36,11 @@ UIs (loopback only): shop http://localhost:8080, Grafana http://localhost:8080/g
 | `k6/journeys/` | demo-specific: the shop's pages request for request, the three journeys and their mix |
 | `k6/scenarios/` | smoke, load, stress, spike, soak, breakpoint ([docs/scenarios.md](docs/scenarios.md)) |
 | `src/analysis/` | generic: raw-data loader, percentiles, windows, recovery/breakpoint/soak criteria, per-run report |
-| `src/perflab/` | generic lab tooling: reset protocol, laptop conditions, runner, manifest, validity rules |
+| `src/perflab/` | generic lab tooling: reset protocol, laptop conditions, runner, manifest, validity rules, dashboards, phase annotations, trace saving |
+| `demo/grafana/` | generated lab dashboards (`make dashboards`) and their provisioning |
 | `tests/` | unit tests: `tests/k6` (guard, config) and `tests/python` (reset checks, validity, parsers, runner) |
 | `results/` | one directory per run |
-| `docs/` | [spike findings](docs/spike-findings.md), [environment](docs/environment.md), [reset protocol](docs/reset-protocol.md), [workload model](docs/workload-model.md), [thresholds](docs/thresholds.md), [scenarios](docs/scenarios.md), [decisions](docs/decisions/) |
+| `docs/` | [spike findings](docs/spike-findings.md), [environment](docs/environment.md), [reset protocol](docs/reset-protocol.md), [workload model](docs/workload-model.md), [thresholds](docs/thresholds.md), [scenarios](docs/scenarios.md), [observability](docs/observability.md), [decisions](docs/decisions/) |
 
 ## Decisions so far
 
@@ -55,6 +56,7 @@ UIs (loopback only): shop http://localhost:8080, Grafana http://localhost:8080/g
 | [0008](docs/decisions/0008-request-timeouts.md) | explicit 10 s request timeout; timeouts are failures |
 | [0009](docs/decisions/0009-local-only-guard-and-ports.md) | local-target guard and loopback-only ports |
 | [0010](docs/decisions/0010-open-and-closed-models.md) | open workload model for load scenarios, closed only for smoke |
+| [0011](docs/decisions/0011-observability.md) | k6 metrics over OTLP, a trace ID per request, saved traces, dashboards as code, opt-in profiling |
 
 ## Credit
 
