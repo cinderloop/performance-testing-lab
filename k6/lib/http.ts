@@ -4,15 +4,19 @@
  *  - passes the local-target guard,
  *  - carries an explicit timeout (ADR 0008) and the tagging conventions (tags.ts),
  *  - declares which statuses count as success, so `expected_response` and `http_req_failed`
- *    mean "the request did what the user needed", not just "status < 400".
+ *    mean "the request did what the user needed", not just "status < 400",
+ *  - starts a trace: a `traceparent` header, with the trace ID in the sample's metadata (tracing.ts).
  */
 
+import exec from "k6/execution";
 import http from "k6/http";
 import type { Params, RefinedResponse, RequestBody, ResponseType } from "k6/http";
 
 import type { LabConfig } from "./config.ts";
 import { assertLocalTarget } from "./guard.ts";
+import { randomHex } from "./random.ts";
 import { assertEndpointName, type EndpointGroup } from "./tags.ts";
+import { newTraceContext } from "./tracing.ts";
 
 export interface RequestSpec {
   /** Endpoint id, used as the `name` tag. */
@@ -46,6 +50,21 @@ export interface Client {
   postJson(path: string, payload: unknown, spec: RequestSpec): Response;
 }
 
+/** Send one request inside a fresh trace; `trace_id` is on every sample this request emits. */
+function traced(method: string, url: string, body: RequestBody | null, p: Params): Response {
+  const trace = newTraceContext(randomHex);
+  const metadata = exec.vu.metrics.metadata;
+  metadata["trace_id"] = trace.traceId;
+  try {
+    return http.request(method, url, body, {
+      ...p,
+      headers: { ...p.headers, traceparent: trace.header },
+    });
+  } finally {
+    delete metadata["trace_id"];
+  }
+}
+
 export function createClient(config: LabConfig): Client {
   function url(path: string): string {
     if (!path.startsWith("/")) {
@@ -68,13 +87,13 @@ export function createClient(config: LabConfig): Client {
 
   return {
     get(path, spec) {
-      return http.request("GET", url(path), null, params(spec));
+      return traced("GET", url(path), null, params(spec));
     },
     post(path, body, spec) {
-      return http.request("POST", url(path), body, params(spec));
+      return traced("POST", url(path), body, params(spec));
     },
     postJson(path, payload, spec) {
-      return http.request(
+      return traced(
         "POST",
         url(path),
         JSON.stringify(payload),

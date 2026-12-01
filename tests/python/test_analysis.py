@@ -5,11 +5,12 @@ import json
 import math
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from analysis import criteria
-from analysis.compact import finalize
+from analysis.compact import TRACE_COLUMNS, finalize, select_traces
 from analysis.plan import Phase, Plan, parse
 from analysis.raw import Request, load
 from analysis.stats import describe, percentile
@@ -321,3 +322,31 @@ def test_compact_round_trip_gives_identical_analysis(tmp_path: Path) -> None:
     # file drops other metrics' timestamps; analysis takes t0 from setup(), not from it.)
     assert full.requests == small.requests
     assert (full.dropped_at, full.iterations_at) == (small.dropped_at, small.iterations_at)
+
+
+def _point(value: float, name: str, ok: bool, trace: str | None) -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "time": "2026-12-01T17:07:31.255555213Z",
+        "value": value,
+        "tags": {"name": name, "endpoint_group": "api", "expected_response": str(ok).lower()},
+    }
+    if trace is not None:
+        data["metadata"] = {"trace_id": trace}
+    return {"type": "Point", "metric": "http_req_duration", "data": data}
+
+
+def test_select_traces_keeps_failures_and_slow_successes_only() -> None:
+    points: list[dict[str, Any]] = [
+        _point(5.0, "api_a", True, "t-fast"),
+        _point(50.0, "api_a", True, "t-slow"),  # at the threshold: kept
+        _point(1.0, "api_a", False, "t-failed"),  # failures always kept, however fast
+        _point(900.0, "api_b", True, "t-unknown-endpoint"),  # no threshold: not slow
+        _point(80.0, "api_a", True, None),  # no trace id (runs before Phase 3)
+        {"type": "Point", "metric": "iterations", "data": {"time": "x", "value": 1, "tags": {}}},
+    ]
+    rows = list(select_traces(points, {"api_a": 50.0}))
+    assert [(r[TRACE_COLUMNS.index("reason")], r[-1]) for r in rows] == [
+        ("slow", "t-slow"),
+        ("failed", "t-failed"),
+    ]
+    assert all(len(r) == len(TRACE_COLUMNS) for r in rows)

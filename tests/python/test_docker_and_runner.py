@@ -101,3 +101,22 @@ def test_results_dont_count_as_code_changes() -> None:
         '?? "results/with space/x"\n'
     )
     assert code_changes(porcelain) == [" M k6/lib/http.ts", "?? docs/new.md"]
+
+
+def test_k6_metrics_go_to_the_demo_prometheus_only() -> None:
+    cmd = k6_command(
+        image="img@sha256:x",
+        network="opentelemetry-demo",
+        container="k6-r1",
+        scenario="scenarios/a.ts",
+        results=Path("/tmp/r1"),
+        env={},
+        k6_args=[],
+    )
+    image_at = cmd.index("img@sha256:x")
+    docker_env = [cmd[i + 1] for i in range(image_at) if cmd[i] == "-e"]
+    assert "K6_OTEL_HTTP_EXPORTER_ENDPOINT=prometheus:9090" in docker_env
+    assert "K6_OTEL_HTTP_EXPORTER_INSECURE=true" in docker_env
+    # telemetry outputs are the raw file and OTLP to Prometheus, nothing else
+    outs = [cmd[i + 1] for i, a in enumerate(cmd) if a == "--out"]
+    assert outs == ["json=/results/k6-raw.json.gz", "opentelemetry"]

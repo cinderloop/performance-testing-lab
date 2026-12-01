@@ -6,10 +6,20 @@
  */
 
 /** k6 provides the Web Crypto `crypto` global at run time; neither es2022 nor @types/k6 declares it. */
-declare const crypto: { randomUUID(): string };
+declare const crypto: { randomUUID(): string; getRandomValues(array: Uint8Array): Uint8Array };
 
 export function uuid(): string {
   return crypto.randomUUID();
+}
+
+/** `bytes` cryptographically random bytes as lowercase hex (trace and span ids). */
+export function randomHex(bytes: number): string {
+  const buf = crypto.getRandomValues(new Uint8Array(bytes));
+  let out = "";
+  for (const b of buf) {
+    out += b.toString(16).padStart(2, "0");
+  }
+  return out;
 }
 
 /** Uniform integer in [min, max], both inclusive. */

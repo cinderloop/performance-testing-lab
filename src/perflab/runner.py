@@ -71,6 +71,19 @@ def script_env(run_id: str, extra: dict[str, str]) -> dict[str, str]:
     return env
 
 
+# k6 metrics straight into the demo's Prometheus over OTLP (ADR 0011, spike §10). Prometheus is on
+# the demo network; this is telemetry about the test, not load. Every 10 s, like every other source.
+K6_OTEL_ENV: dict[str, str] = {
+    "K6_OTEL_EXPORTER_PROTOCOL": "http/protobuf",
+    "K6_OTEL_HTTP_EXPORTER_ENDPOINT": "prometheus:9090",
+    "K6_OTEL_HTTP_EXPORTER_URL_PATH": "/api/v1/otlp/v1/metrics",
+    "K6_OTEL_HTTP_EXPORTER_INSECURE": "true",
+    "K6_OTEL_EXPORT_INTERVAL": "10s",
+    "K6_OTEL_METRIC_PREFIX": "k6_",
+    "K6_OTEL_SERVICE_NAME": "k6",
+}
+
+
 def k6_command(
     *,
     image: str,
@@ -94,6 +107,7 @@ def k6_command(
         network,
         "-e",
         "K6_NO_USAGE_REPORT=true",
+        *[a for k, v in sorted(K6_OTEL_ENV.items()) for a in ("-e", f"{k}={v}")],
         "-v",
         f"{K6_DIR}:/k6:ro",
         "-v",
@@ -104,6 +118,8 @@ def k6_command(
         "--no-usage-report",
         "--out",
         f"json=/results/{RAW_FILE}",
+        "--out",
+        "opentelemetry",
     ]
     for k, v in sorted(env.items()):
         cmd += ["-e", f"{k}={v}"]
