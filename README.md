@@ -6,7 +6,7 @@ A local, reproducible lab for load testing the [OpenTelemetry Demo](https://gith
 
 Load is only ever sent to the local demo. A guard in every k6 script refuses any other host, and every tool is bound to `127.0.0.1`.
 
-**Status:** Phase 2 (workload model and scenarios). Experiments come in later phases.
+**Status:** Phase 2 done: workload model, six scenarios and their baselines ([docs/scenarios.md](docs/scenarios.md)). Experiments come in later phases.
 
 ## Quick start
 

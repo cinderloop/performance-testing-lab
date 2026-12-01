@@ -77,7 +77,7 @@ All levels are expressed relative to one measured number, the **breakpoint** (`k
 
 | Level | Value | Basis |
 |---|---|---|
-| Breakpoint `B` | measured, see [scenarios.md](scenarios.md) | breakpoint scenario |
+| Breakpoint `B` | **2966 sessions/min** on this machine ([scenarios.md](scenarios.md#measured-levels)) | breakpoint scenario |
 | Normal load `L` | **0.4 × B** | **ASSUMPTION:** a system normally runs with about 2.5× headroom |
 | Stress steps | 0.75, 1.0, 1.25, 1.5 × B | to see behaviour just below, at and beyond the breakpoint |
 | Spike | 1.25 × B, reached in 10 s, held 1 min | beyond the breakpoint, briefly |
