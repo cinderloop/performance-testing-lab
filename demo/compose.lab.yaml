@@ -126,6 +126,16 @@ services:
       - ./src/grafana/provisioning/dashboards/demo:/etc/grafana/provisioning/dashboards/demo
       - ../grafana/lab-dashboards.yaml:/etc/grafana/provisioning/dashboards/lab.yaml:ro
       - ../grafana/dashboards:/etc/grafana/provisioning/dashboards/lab:ro
+    # Upstream's 175M left Grafana at 92% idle; opening a lab dashboard pushed it over and it
+    # restarted 7 times in 15 min (Phase 3). Grafana isn't in the request path under test.
+    # It's a Go binary with no GOMEMLIMIT, so GOGC=100 lets its heap overshoot the limit (755 MB
+    # in use at 512M); a soft limit below the hard one makes the GC work instead (ADR 0003).
+    environment:
+      - GOMEMLIMIT=448MiB
+    deploy:
+      resources:
+        limits:
+          memory: 512M
   jaeger:
     ports: !reset []
   opensearch:
