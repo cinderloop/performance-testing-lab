@@ -1,0 +1,59 @@
+{
+  "plan": {
+    "scenario": "spike",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "ramp_up",
+        "durationS": 60,
+        "targetPerMin": 1186,
+        "startS": 0,
+        "endS": 60,
+        "startPerMin": 0
+      },
+      {
+        "name": "baseline",
+        "durationS": 240,
+        "targetPerMin": 1186,
+        "startS": 60,
+        "endS": 300,
+        "startPerMin": 1186
+      },
+      {
+        "name": "surge",
+        "durationS": 10,
+        "targetPerMin": 3708,
+        "startS": 300,
+        "endS": 310,
+        "startPerMin": 1186
+      },
+      {
+        "name": "spike",
+        "durationS": 60,
+        "targetPerMin": 3708,
+        "startS": 310,
+        "endS": 370,
+        "startPerMin": 3708
+      },
+      {
+        "name": "drop",
+        "durationS": 10,
+        "targetPerMin": 1186,
+        "startS": 370,
+        "endS": 380,
+        "startPerMin": 3708
+      },
+      {
+        "name": "recovery",
+        "durationS": 360,
+        "targetPerMin": 1186,
+        "startS": 380,
+        "endS": 740,
+        "startPerMin": 1186
+      }
+    ],
+    "totalS": 740
+  },
+  "t0Ms": 1796160049653
+}
