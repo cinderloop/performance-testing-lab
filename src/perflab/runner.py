@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 
 from analysis import compact, report
-from perflab import compose, conditions, traces
+from perflab import compose, conditions, phase_marks, traces
 from perflab.dockerapi import Docker, Sample, cores_between
 from perflab.paths import K6_DIR, RESULTS_DIR, ROOT, load_pin
 from perflab.reset import SHOP, check_loadgen, reset
@@ -390,6 +390,7 @@ def run(opts: RunOptions) -> int:
             compact.finalize(out_dir)
             sys.stdout.write(report.text(report.write(out_dir)))
             say(f"traces still in Jaeger, saved: {traces.save(out_dir)}")
+            say(f"phase annotations posted to Grafana: {phase_marks.post(out_dir)}")
         except (OSError, ValueError, KeyError) as e:  # never lose a run to a report bug
             say(f"report failed ({e}); rebuild it with: perflab report {out_dir}")
 

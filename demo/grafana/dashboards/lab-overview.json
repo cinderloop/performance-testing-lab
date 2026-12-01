@@ -1,4 +1,25 @@
 {
+  "annotations": {
+    "list": [
+      {
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "iconColor": "rgba(255, 152, 48, 0.6)",
+        "name": "k6 run phases",
+        "target": {
+          "limit": 200,
+          "matchAny": true,
+          "tags": [
+            "k6"
+          ],
+          "type": "tags"
+        }
+      }
+    ]
+  },
   "description": "Load and server-side behaviour on one time axis (shared crosshair). Start here; the other lab dashboards have the detail.",
   "editable": false,
   "graphTooltip": 1,

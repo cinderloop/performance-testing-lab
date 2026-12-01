@@ -1,4 +1,25 @@
 {
+  "annotations": {
+    "list": [
+      {
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "iconColor": "rgba(255, 152, 48, 0.6)",
+        "name": "k6 run phases",
+        "target": {
+          "limit": 200,
+          "matchAny": true,
+          "tags": [
+            "k6"
+          ],
+          "type": "tags"
+        }
+      }
+    ]
+  },
   "description": "Utilisation, saturation and errors per container, including k6. No container has a CPU limit unless an experiment sets one; memory limits are what failed in Phase 2.",
   "editable": false,
   "graphTooltip": 1,

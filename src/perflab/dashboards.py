@@ -151,6 +151,17 @@ def dashboard(
         "timezone": "utc",
         "schemaVersion": 41,
         "templating": {"list": variables},
+        "annotations": {
+            "list": [
+                {
+                    "name": "k6 run phases",
+                    "datasource": {"type": "grafana", "uid": "-- Grafana --"},
+                    "enable": True,
+                    "iconColor": "rgba(255, 152, 48, 0.6)",
+                    "target": {"type": "tags", "tags": ["k6"], "matchAny": True, "limit": 200},
+                }
+            ]
+        },
         "links": [
             {"title": "Lab dashboards", "type": "dashboards", "tags": ["lab"], "asDropdown": True},
             {

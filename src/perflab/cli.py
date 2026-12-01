@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from analysis import report
-from perflab import compose, dashboards, traces
+from perflab import compose, dashboards, phase_marks, traces
 from perflab.paths import K6_DIR, ROOT, UPSTREAM_DIR, load_pin
 from perflab.ports import port_violations, published_ports
 from perflab.reset import reset
@@ -164,6 +164,12 @@ def cmd_traces(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_annotate(args: argparse.Namespace) -> int:
+    """(Re)post a run's phase annotations to Grafana."""
+    print(f"posted {phase_marks.post(Path(args.run_dir))} phase annotations")
+    return 0
+
+
 def cmd_dashboards(args: argparse.Namespace) -> int:
     """Write the lab's Grafana dashboards, or (--check) fail if the committed JSON is stale."""
     if args.check:
@@ -211,6 +217,9 @@ def main(argv: list[str] | None = None) -> int:
     rep = sub.add_parser("report", help="(re)build report.json for a run from its raw data")
     rep.add_argument("run_dir", help="results/<run-id>")
     rep.set_defaults(f=cmd_report)
+    ann = sub.add_parser("annotate", help="post a run's scenario phases to Grafana as annotations")
+    ann.add_argument("run_dir", help="results/<run-id>")
+    ann.set_defaults(f=cmd_annotate)
     dash = sub.add_parser("dashboards", help="generate the lab's Grafana dashboards")
     dash.add_argument("--check", action="store_true", help="fail if the committed JSON is stale")
     dash.set_defaults(f=cmd_dashboards)
