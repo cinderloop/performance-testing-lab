@@ -185,9 +185,8 @@ def cmd_profiling(args: argparse.Namespace) -> int:
         cmd = [*_profiling_args(), "rm", "-fsv", *PROFILING_SERVICES]
     code = subprocess.run(cmd, check=False).returncode
     if code == 0 and args.action == "up":
-        print(
-            "profiles: http://localhost:8080/profiles/ (runs are invalid until: perflab profiling down)"
-        )
+        print("profiles: http://localhost:8080/profiles/")
+        print("measured runs are invalid until: uv run perflab profiling down")
     return code
 
 
