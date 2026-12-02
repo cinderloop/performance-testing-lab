@@ -6,7 +6,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 |---|---|---|---|
 | 01 | Open vs closed workload models | 4.1 | not started |
 | 02 | Coordinated omission | 4.2 | not started |
-| 03 | Percentile pitfalls | 4.3 | not started |
+| 03 | [Percentile pitfalls](03-percentile-pitfalls.md) | 4.3 | pre-registered |
 | 04 | [Little's Law](04-littles-law.md) | 4.4 | done |
 | 05 | [Warm-up](05-warm-up.md) | 4.5 | done: **150 s** excluded |
 | 06 | Load generator saturation | 4.6 | not started |
