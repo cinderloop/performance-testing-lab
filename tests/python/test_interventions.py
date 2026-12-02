@@ -40,8 +40,26 @@ def test_parse_rejects(spec: str, message: str) -> None:
 
 
 def test_commands() -> None:
-    assert parse("1:cpus:cart:0.5").command("cart") == ["docker", "update", "--cpus", "0.5", "cart"]
-    assert parse("1:pause:cart").command("cart") == ["docker", "pause", "cart"]
+    assert parse("1:cpus:cart:0.5").command("cart", 16) == [
+        "docker",
+        "update",
+        "--cpus",
+        "0.5",
+        "cart",
+    ]
+    assert parse("1:pause:cart").command("cart", 16) == ["docker", "pause", "cart"]
+
+
+def test_zero_cpus_is_sent_as_the_full_count() -> None:
+    # `docker update --cpus 0` exits 0 and leaves the limit in place (found in experiment 01).
+    assert parse("1:cpus:cart:0").command("cart", 16)[3] == "16"
+
+
+def test_checks_compare_what_docker_inspect_shows() -> None:
+    assert parse("1:cpus:cart:0.24").check(16) == ("{{.HostConfig.NanoCpus}}", "240000000")
+    assert parse("1:cpus:cart:0").check(16) == ("{{.HostConfig.NanoCpus}}", "16000000000")
+    assert parse("1:pause:cart").check(16) == ("{{.State.Paused}}", "true")
+    assert parse("1:unpause:cart").check(16) == ("{{.State.Paused}}", "false")
 
 
 def test_undo_restores_what_is_left_applied() -> None:

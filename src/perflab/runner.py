@@ -36,7 +36,7 @@ from analysis.warmup import SOURCE as WARMUP_SOURCE
 from analysis.warmup import WARMUP_S
 from perflab import compose, conditions, phase_marks, traces
 from perflab.dockerapi import Docker, Sample, cores_between
-from perflab.interventions import Intervention, Scheduler, failures
+from perflab.interventions import Intervention, Scheduler, failures, host_cpus
 from perflab.paths import K6_DIR, RESULTS_DIR, ROOT, load_pin
 from perflab.reset import SHOP, check_loadgen, reset
 from perflab.validity import RunFacts, invalid_reasons, summarize
@@ -408,7 +408,7 @@ def run(opts: RunOptions) -> int:
     subprocess.run(create, check=True, capture_output=True)
     k6_started = datetime.now(UTC)
     names = {n: s.get("container_name", n) for n, s in config["services"].items()}
-    scheduler = Scheduler(opts.interventions, names)
+    scheduler = Scheduler(opts.interventions, names, host_cpus() if opts.interventions else 0)
     subprocess.run(["docker", "start", container], check=True, capture_output=True)
     scheduler.begin()
     sampler = ResourceSampler(docker, container, out_dir / "k6-resources.csv")
