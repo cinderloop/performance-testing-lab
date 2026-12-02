@@ -1,0 +1,19 @@
+{
+  "plan": {
+    "scenario": "warmup",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "steady",
+        "durationS": 600,
+        "targetPerMin": 1186,
+        "startS": 0,
+        "endS": 600,
+        "startPerMin": 1186
+      }
+    ],
+    "totalS": 600
+  },
+  "t0Ms": 1796228390955
+}
