@@ -1,0 +1,9 @@
+run 20261202T154355Z-warmup-d594: 616.0 s
+  requests                   189663 (307.9/s)
+  failed requests            0 (0.00%)
+  duration, successes        n=189663  med=1.5  p95=7.0  p99=19.4  max=161.1 ms
+  duration, failures         n=0
+  checks passed              351067/351067
+  iterations                 11859, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
