@@ -13,7 +13,7 @@ perflab = "perflab.cli:main"
 
 [dependency-groups]
 dev = [
-    "matplotlib==3.10.3",
+    "matplotlib==3.10.7",
     "mypy==2.4.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
@@ -38,6 +38,8 @@ ignore = ["PLR2004", "PLR0913", "PLR0911", "PLR0912", "PLR0915"]
 [tool.ruff.lint.per-file-ignores]
 # Dashboard definitions are PromQL and prose; wrapping them hurts more than long lines do.
 "src/perflab/dashboards.py" = ["E501"]
+# Chart labels use the multiplication sign on purpose (λ × W).
+"src/analysis/experiments/*.py" = ["RUF001"]
 
 [tool.mypy]
 strict = true
