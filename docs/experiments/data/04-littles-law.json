@@ -1,0 +1,521 @@
+{
+  "runs": {
+    "load": "20261128T230521Z-load-82b7",
+    "soak": "20261201T154911Z-soak-7fc7",
+    "stress": "20261129T010819Z-stress-555a"
+  },
+  "load_steady": {
+    "window_s": [
+      120,
+      720
+    ],
+    "sessions": {
+      "completed_per_s": 19.766666666666666,
+      "mean_s": 7.0039335115275705,
+      "predicted_L": 138.44441907786162,
+      "measured_L_vus_gauge": 138.42333333333335,
+      "measured_L_overlap": 138.43860658620036,
+      "ratio_gauge": 0.9998476952363358,
+      "peak_vus": 158.0
+    },
+    "requests": {
+      "per_s": 315.72833333333335,
+      "mean_ms": 3.0302870321531534,
+      "predicted_L": 0.9567474741833283,
+      "measured_L_overlap": 0.9567496221008347,
+      "share_of_session_L": 0.006911750000120367
+    }
+  },
+  "soak_steady": {
+    "window_s": [
+      120,
+      3720
+    ],
+    "sessions": {
+      "completed_per_s": 19.765555555555554,
+      "mean_s": 6.971932879374178,
+      "predicted_L": 137.8041266568747,
+      "measured_L_vus_gauge": 137.81550430675188,
+      "measured_L_overlap": 137.80208341463128,
+      "ratio_gauge": 1.000082563927171,
+      "peak_vus": 160.0
+    },
+    "requests": {
+      "per_s": 315.18611111111113,
+      "mean_ms": 2.915093832612008,
+      "predicted_L": 0.9187970886249632,
+      "measured_L_overlap": 0.9187967947930679,
+      "share_of_session_L": 0.006666863015498536
+    }
+  },
+  "soak_minutes": [
+    {
+      "start_s": 120,
+      "ratio_gauge": 1.0071087529040845,
+      "ratio_overlap": 1.0059851308756085
+    },
+    {
+      "start_s": 180,
+      "ratio_gauge": 1.0136941317907011,
+      "ratio_overlap": 1.0107321409398722
+    },
+    {
+      "start_s": 240,
+      "ratio_gauge": 0.9841939324107094,
+      "ratio_overlap": 0.9860321276041737
+    },
+    {
+      "start_s": 300,
+      "ratio_gauge": 1.0029484101862247,
+      "ratio_overlap": 1.0015206601082978
+    },
+    {
+      "start_s": 360,
+      "ratio_gauge": 0.9984951259522824,
+      "ratio_overlap": 0.9972560765196924
+    },
+    {
+      "start_s": 420,
+      "ratio_gauge": 1.0001312417515416,
+      "ratio_overlap": 1.0013270039885043
+    },
+    {
+      "start_s": 480,
+      "ratio_gauge": 1.0058589525684611,
+      "ratio_overlap": 1.0041758874056932
+    },
+    {
+      "start_s": 540,
+      "ratio_gauge": 1.006070801693267,
+      "ratio_overlap": 1.0068168957275976
+    },
+    {
+      "start_s": 600,
+      "ratio_gauge": 0.9962312780296313,
+      "ratio_overlap": 0.9964682979601445
+    },
+    {
+      "start_s": 660,
+      "ratio_gauge": 0.9965182790562805,
+      "ratio_overlap": 0.9958375732404805
+    },
+    {
+      "start_s": 720,
+      "ratio_gauge": 1.0019457526938675,
+      "ratio_overlap": 1.0017651128673322
+    },
+    {
+      "start_s": 780,
+      "ratio_gauge": 0.9957976809648356,
+      "ratio_overlap": 0.9966093667137537
+    },
+    {
+      "start_s": 840,
+      "ratio_gauge": 0.9963723653796683,
+      "ratio_overlap": 0.9951602692729358
+    },
+    {
+      "start_s": 900,
+      "ratio_gauge": 1.0124697333145858,
+      "ratio_overlap": 1.0135930389880183
+    },
+    {
+      "start_s": 960,
+      "ratio_gauge": 0.9993729068307088,
+      "ratio_overlap": 0.9977293927305183
+    },
+    {
+      "start_s": 1020,
+      "ratio_gauge": 1.0027101996951686,
+      "ratio_overlap": 1.003619029294418
+    },
+    {
+      "start_s": 1080,
+      "ratio_gauge": 0.9879358686404007,
+      "ratio_overlap": 0.9869112999236409
+    },
+    {
+      "start_s": 1140,
+      "ratio_gauge": 1.0065218504555409,
+      "ratio_overlap": 1.0052808648702254
+    },
+    {
+      "start_s": 1200,
+      "ratio_gauge": 0.999603103337847,
+      "ratio_overlap": 0.9996914960101709
+    },
+    {
+      "start_s": 1260,
+      "ratio_gauge": 0.9955867165872618,
+      "ratio_overlap": 0.9938369762828617
+    },
+    {
+      "start_s": 1320,
+      "ratio_gauge": 0.9996719078257693,
+      "ratio_overlap": 1.000197141246545
+    },
+    {
+      "start_s": 1380,
+      "ratio_gauge": 0.9964235968156965,
+      "ratio_overlap": 0.9958566112640175
+    },
+    {
+      "start_s": 1440,
+      "ratio_gauge": 1.015988410232316,
+      "ratio_overlap": 1.0154785397639428
+    },
+    {
+      "start_s": 1500,
+      "ratio_gauge": 0.9873482082913265,
+      "ratio_overlap": 0.9875438424814008
+    },
+    {
+      "start_s": 1560,
+      "ratio_gauge": 1.0090949463564443,
+      "ratio_overlap": 1.0078932922214723
+    },
+    {
+      "start_s": 1620,
+      "ratio_gauge": 1.0032907776607356,
+      "ratio_overlap": 1.0025530275626093
+    },
+    {
+      "start_s": 1680,
+      "ratio_gauge": 0.990044399640876,
+      "ratio_overlap": 0.987686016606654
+    },
+    {
+      "start_s": 1740,
+      "ratio_gauge": 1.0062528096303367,
+      "ratio_overlap": 1.0090836249297572
+    },
+    {
+      "start_s": 1800,
+      "ratio_gauge": 1.0007101012109807,
+      "ratio_overlap": 0.9999930026929842
+    },
+    {
+      "start_s": 1860,
+      "ratio_gauge": 1.0050268531775375,
+      "ratio_overlap": 1.005884347223718
+    },
+    {
+      "start_s": 1920,
+      "ratio_gauge": 0.982103466460706,
+      "ratio_overlap": 0.9814699877348108
+    },
+    {
+      "start_s": 1980,
+      "ratio_gauge": 1.008740097485059,
+      "ratio_overlap": 1.0095600264445344
+    },
+    {
+      "start_s": 2040,
+      "ratio_gauge": 1.0057569164890388,
+      "ratio_overlap": 1.0056125780390957
+    },
+    {
+      "start_s": 2100,
+      "ratio_gauge": 1.0063225773112328,
+      "ratio_overlap": 1.0041934536239248
+    },
+    {
+      "start_s": 2160,
+      "ratio_gauge": 0.995980510833423,
+      "ratio_overlap": 0.9963501601469011
+    },
+    {
+      "start_s": 2220,
+      "ratio_gauge": 1.002258306897666,
+      "ratio_overlap": 1.001243958825683
+    },
+    {
+      "start_s": 2280,
+      "ratio_gauge": 0.9887186324455293,
+      "ratio_overlap": 0.9895651054657949
+    },
+    {
+      "start_s": 2340,
+      "ratio_gauge": 1.0056901761395383,
+      "ratio_overlap": 1.0090447125255095
+    },
+    {
+      "start_s": 2400,
+      "ratio_gauge": 0.9904509961504164,
+      "ratio_overlap": 0.9898096340557204
+    },
+    {
+      "start_s": 2460,
+      "ratio_gauge": 1.014464746435234,
+      "ratio_overlap": 1.015582033972347
+    },
+    {
+      "start_s": 2520,
+      "ratio_gauge": 1.0086591501283129,
+      "ratio_overlap": 1.0074282282255733
+    },
+    {
+      "start_s": 2580,
+      "ratio_gauge": 0.9851335433849031,
+      "ratio_overlap": 0.9843591488293456
+    },
+    {
+      "start_s": 2640,
+      "ratio_gauge": 1.00704250015007,
+      "ratio_overlap": 1.0080505707097116
+    },
+    {
+      "start_s": 2700,
+      "ratio_gauge": 1.0027758494264833,
+      "ratio_overlap": 1.0011306929472548
+    },
+    {
+      "start_s": 2760,
+      "ratio_gauge": 0.988802069989621,
+      "ratio_overlap": 0.9878748225779322
+    },
+    {
+      "start_s": 2820,
+      "ratio_gauge": 0.9994214720682868,
+      "ratio_overlap": 1.00108602438076
+    },
+    {
+      "start_s": 2880,
+      "ratio_gauge": 1.0047324381047167,
+      "ratio_overlap": 1.004386707668823
+    },
+    {
+      "start_s": 2940,
+      "ratio_gauge": 0.9990213029107059,
+      "ratio_overlap": 0.9994997996919455
+    },
+    {
+      "start_s": 3000,
+      "ratio_gauge": 0.9984572662836317,
+      "ratio_overlap": 0.9984618421043343
+    },
+    {
+      "start_s": 3060,
+      "ratio_gauge": 0.9953302155204361,
+      "ratio_overlap": 0.9968900913882855
+    },
+    {
+      "start_s": 3120,
+      "ratio_gauge": 1.0041834852604905,
+      "ratio_overlap": 1.004375152018633
+    },
+    {
+      "start_s": 3180,
+      "ratio_gauge": 0.9954738743656232,
+      "ratio_overlap": 0.9953669372313739
+    },
+    {
+      "start_s": 3240,
+      "ratio_gauge": 1.0068384390500835,
+      "ratio_overlap": 1.006322200634706
+    },
+    {
+      "start_s": 3300,
+      "ratio_gauge": 0.9978436881661789,
+      "ratio_overlap": 0.9967044442970907
+    },
+    {
+      "start_s": 3360,
+      "ratio_gauge": 0.9906131034776259,
+      "ratio_overlap": 0.9910190718516382
+    },
+    {
+      "start_s": 3420,
+      "ratio_gauge": 1.005350952880323,
+      "ratio_overlap": 1.007150118216351
+    },
+    {
+      "start_s": 3480,
+      "ratio_gauge": 1.0091619900499242,
+      "ratio_overlap": 1.0108106416920146
+    },
+    {
+      "start_s": 3540,
+      "ratio_gauge": 1.0058860752253918,
+      "ratio_overlap": 1.0067722685738443
+    },
+    {
+      "start_s": 3600,
+      "ratio_gauge": 0.9842468003295408,
+      "ratio_overlap": 0.9837658974306432
+    },
+    {
+      "start_s": 3660,
+      "ratio_gauge": 0.9938868624796833,
+      "ratio_overlap": 0.9953957668640897
+    }
+  ],
+  "stress": {
+    "baseline": {
+      "window_s": [
+        60,
+        300
+      ],
+      "sessions": {
+        "completed_per_s": 19.708333333333332,
+        "mean_s": 6.980938625941015,
+        "predicted_L": 137.5826654195875,
+        "measured_L_vus_gauge": 137.75416666666666,
+        "measured_L_overlap": 137.79066373955797,
+        "ratio_gauge": 1.0012465323778699,
+        "peak_vus": 153.0
+      },
+      "requests": {
+        "per_s": 316.625,
+        "mean_ms": 3.114239843255678,
+        "predicted_L": 0.9860461903708292,
+        "measured_L_overlap": 0.9860495408365075,
+        "share_of_session_L": 0.007158013541302411
+      },
+      "offered": {
+        "offered_per_s": 19.766666666666666,
+        "predicted_L_offered": 137.98988683943406,
+        "ratio_gauge_offered": 0.9982917576195879,
+        "dropped": 0,
+        "offered_minus_completed": 14.0
+      }
+    },
+    "at_1.0B": {
+      "window_s": [
+        570,
+        720
+      ],
+      "sessions": {
+        "completed_per_s": 49.31333333333333,
+        "mean_s": 7.015434715708395,
+        "predicted_L": 345.95447061396663,
+        "measured_L_vus_gauge": 346.9,
+        "measured_L_overlap": 346.9321709643867,
+        "ratio_gauge": 1.002733103533408,
+        "peak_vus": 364.0
+      },
+      "requests": {
+        "per_s": 787.7133333333334,
+        "mean_ms": 6.824722768739852,
+        "predicted_L": 5.375925121239964,
+        "measured_L_overlap": 5.37622183241927,
+        "share_of_session_L": 0.015497045607494854
+      },
+      "offered": {
+        "offered_per_s": 49.43333333333333,
+        "predicted_L_offered": 346.7963227798516,
+        "ratio_gauge_offered": 1.0002989570919245,
+        "dropped": 0,
+        "offered_minus_completed": 17.99999999999909
+      }
+    },
+    "at_1.25B": {
+      "window_s": [
+        780,
+        930
+      ],
+      "sessions": {
+        "completed_per_s": 52.86666666666667,
+        "mean_s": 25.269147912064692,
+        "predicted_L": 1335.89561961782,
+        "measured_L_vus_gauge": 1374.6266666666668,
+        "measured_L_overlap": 1375.245530175534,
+        "ratio_gauge": 1.028992569838598,
+        "peak_vus": 2410.0
+      },
+      "requests": {
+        "per_s": 769.1533333333333,
+        "mean_ms": 1324.6985927835108,
+        "predicted_L": 1018.8963383014133,
+        "measured_L_overlap": 1024.4226779544936,
+        "share_of_session_L": 0.7412167703483709
+      },
+      "offered": {
+        "offered_per_s": 61.8,
+        "predicted_L_offered": 1561.6333409655979,
+        "ratio_gauge_offered": 0.8802493073160822,
+        "dropped": 949,
+        "offered_minus_completed": 1340.0
+      }
+    },
+    "at_1.5B": {
+      "window_s": [
+        990,
+        1140
+      ],
+      "sessions": {
+        "completed_per_s": 67.43333333333334,
+        "mean_s": 28.768167351806426,
+        "predicted_L": 1939.9334184234801,
+        "measured_L_vus_gauge": 2153.9733333333334,
+        "measured_L_overlap": 2150.7505104574934,
+        "ratio_gauge": 1.110333639740995,
+        "peak_vus": 2446.0
+      },
+      "requests": {
+        "per_s": 947.2333333333333,
+        "mean_ms": 1830.4954357866134,
+        "predicted_L": 1733.9062932916065,
+        "measured_L_overlap": 1767.7202312869028,
+        "share_of_session_L": 0.8049803897099963
+      },
+      "offered": {
+        "offered_per_s": 74.15,
+        "predicted_L_offered": 2133.1596091364468,
+        "ratio_gauge_offered": 1.0097572277797406,
+        "dropped": 19,
+        "offered_minus_completed": 1007.5
+      }
+    }
+  },
+  "stress_phases": {
+    "ramp_up": [
+      0,
+      60
+    ],
+    "baseline": [
+      60,
+      300
+    ],
+    "to_0.75B": [
+      300,
+      330
+    ],
+    "at_0.75B": [
+      330,
+      510
+    ],
+    "to_1.0B": [
+      510,
+      540
+    ],
+    "at_1.0B": [
+      540,
+      720
+    ],
+    "to_1.25B": [
+      720,
+      750
+    ],
+    "at_1.25B": [
+      750,
+      930
+    ],
+    "to_1.5B": [
+      930,
+      960
+    ],
+    "at_1.5B": [
+      960,
+      1140
+    ],
+    "drop": [
+      1140,
+      1150
+    ],
+    "recovery": [
+      1150,
+      1510
+    ]
+  }
+}
