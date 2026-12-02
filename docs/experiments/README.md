@@ -4,13 +4,13 @@ Each experiment answers one measurement question with runs from this lab. **The 
 
 | # | Experiment | Phase | Status |
 |---|---|---|---|
-| 01 | Open vs closed workload models | 4.1 | not started |
-| 02 | Coordinated omission | 4.2 | not started |
+| 01 | [Open vs closed workload models](01-open-vs-closed.md) | 4.1 | pre-registered |
+| 02 | [Coordinated omission](02-coordinated-omission.md) | 4.2 | pre-registered |
 | 03 | [Percentile pitfalls](03-percentile-pitfalls.md) | 4.3 | done |
 | 04 | [Little's Law](04-littles-law.md) | 4.4 | done |
 | 05 | [Warm-up](05-warm-up.md) | 4.5 | done: **150 s** excluded |
 | 06 | Load generator saturation | 4.6 | not started |
-| 07 | Run-to-run variance | 4.7 | not started |
+| 07 | [Run-to-run variance](07-run-to-run-variance.md) | 4.7 | pre-registered |
 | 08 | SLO-based thresholds | 4.8 | not started |
 
 ## Rules every experiment follows
