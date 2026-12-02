@@ -1,0 +1,123 @@
+{
+  "ran": true,
+  "started_at": "2026-12-02T15:32:14.235595+00:00",
+  "finished_at": "2026-12-02T15:33:16.346759+00:00",
+  "seconds_to_healthy": 29.8,
+  "settle_seconds": 30,
+  "checks": [
+    {
+      "name": "upstream_pinned_and_clean",
+      "passed": true,
+      "observed": {
+        "head": "dedc0178918e260823323b8d95005a8cb924b007",
+        "dirty": []
+      },
+      "expected": "HEAD dedc0178918e with no local changes"
+    },
+    {
+      "name": "orders_empty",
+      "passed": true,
+      "observed": "0",
+      "expected": "0 rows in accounting.order"
+    },
+    {
+      "name": "carts_empty",
+      "passed": true,
+      "observed": 1,
+      "expected": "<= 1 key"
+    },
+    {
+      "name": "kafka_orders_empty",
+      "passed": true,
+      "observed": "orders:0:0",
+      "expected": "every orders partition at offset 0"
+    },
+    {
+      "name": "flags_pristine",
+      "passed": true,
+      "observed": {
+        "differs": {},
+        "unexpected": []
+      },
+      "expected": "every flag on its pinned defaultVariant"
+    },
+    {
+      "name": "loadgen_no_container",
+      "passed": true,
+      "observed": [],
+      "expected": "no load-generator container"
+    },
+    {
+      "name": "loadgen_route_dead",
+      "passed": true,
+      "observed": 503,
+      "expected": "HTTP 503"
+    },
+    {
+      "name": "no_idle_traffic",
+      "passed": true,
+      "observed": 1,
+      "expected": "<= 2 frontend requests in 30s (health checks only)"
+    },
+    {
+      "name": "gc_gate_product-catalog",
+      "passed": true,
+      "observed": 0.0031,
+      "expected": "<= 0.05 cores at idle (ADR 0003)"
+    },
+    {
+      "name": "gc_gate_checkout",
+      "passed": true,
+      "observed": 0.0033,
+      "expected": "<= 0.05 cores at idle (ADR 0003)"
+    },
+    {
+      "name": "go_memory_product-catalog",
+      "passed": true,
+      "observed": {
+        "used": 16451864.0,
+        "limit": 50331648.0
+      },
+      "expected": "go_memory_used_bytes < go_memory_limit_bytes"
+    },
+    {
+      "name": "go_memory_checkout",
+      "passed": true,
+      "observed": {
+        "used": 14620936.0,
+        "limit": 50331648.0
+      },
+      "expected": "go_memory_used_bytes < go_memory_limit_bytes"
+    }
+  ],
+  "idle_cores": {
+    "accounting": 0.0063,
+    "ad": 0.0065,
+    "astronomy-db": 0.0074,
+    "cart": 0.0082,
+    "checkout": 0.0033,
+    "currency": 0.0026,
+    "email": 0.0079,
+    "flagd": 0.0007,
+    "flagd-ui": 0.0031,
+    "fraud-detection": 0.0152,
+    "frontend": 0.008,
+    "frontend-proxy": 0.0079,
+    "grafana": 0.0081,
+    "image-provider": 0.0031,
+    "jaeger": 0.0013,
+    "kafka": 0.0581,
+    "opamp-server": 0.0026,
+    "opensearch": 0.0293,
+    "otel-collector": 0.0259,
+    "payment": 0.043,
+    "product-catalog": 0.0031,
+    "prometheus": 0.0055,
+    "quote": 0.0039,
+    "recommendation": 0.0155,
+    "shipping": 0.0035,
+    "telemetry-docs": 0.0042,
+    "valkey-cart": 0.0046
+  },
+  "passed": true
+}
