@@ -13,6 +13,7 @@ from analysis import criteria
 from analysis import plan as plan_mod
 from analysis.raw import Request, load
 from analysis.stats import describe
+from analysis.warmup import after_warmup, record
 from analysis.windows import WINDOW_S, windows
 
 
@@ -44,14 +45,19 @@ def build(run_dir: Path) -> dict[str, Any]:
     raw = load(source)
     plan = plan_mod.load(run_dir / "scenario-plan.json")
     rs = raw.requests
+    # Steady-state statistics leave out the warm-up (experiment 05); phases, windows and the
+    # criteria below keep every request and define their own time ranges.
+    t0 = plan.t0 if plan is not None else None
+    steady = after_warmup(rs, t0) if t0 is not None else rs
     report: dict[str, Any] = {
         "run_dir": run_dir.name,
         "source": f"{source.name} (every request); percentiles: linear interpolation (type 7)",
-        "warmup_excluded": None,
-        "overall": _split(rs),
-        "by_group": _by(rs, "group"),
-        "by_endpoint": _by(rs, "name"),
-        "by_journey": _by(rs, "journey"),
+        "warmup_excluded": record(len(rs) - len(steady)) if t0 is not None else None,
+        "overall": _split(steady),
+        "overall_including_warmup": _split(rs),
+        "by_group": _by(steady, "group"),
+        "by_endpoint": _by(steady, "name"),
+        "by_journey": _by(steady, "journey"),
         "sessions_completed": len(raw.iterations_at),
         "dropped_iterations": len(raw.dropped_at),
     }
@@ -80,6 +86,11 @@ def build(run_dir: Path) -> dict[str, Any]:
 
 def text(report: dict[str, Any]) -> str:
     lines = [f"report {report['run_dir']}"]
+    wu = report.get("warmup_excluded")
+    if wu:
+        lines.append(
+            f"  (first {wu['to_s']:.0f} s excluded as warm-up: {wu['requests_excluded']} requests)"
+        )
 
     def row(label: str, s: dict[str, Any]) -> str:
         ok = s["success_ms"]

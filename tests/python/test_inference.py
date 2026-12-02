@@ -124,3 +124,16 @@ def test_mser_scores_by_hand() -> None:
 
 def test_batch_means() -> None:
     assert batch_means([1, 2, 3, 4, 5], 2) == [1.5, 3.5]
+
+
+def test_after_warmup_drops_requests_sent_in_the_window() -> None:
+    from analysis.raw import Request  # noqa: PLC0415
+    from analysis.warmup import after_warmup, record  # noqa: PLC0415
+
+    def req(start: float) -> Request:
+        return Request(start, 1.0, True, "n", "api", "200", "", "browse", "s")
+
+    # t0 = 1000: requests sent 10 s, 149.9 s, 150 s and 300 s in; the window is [0, 150) s.
+    kept = after_warmup([req(1010), req(1149.9), req(1150), req(1300)], t0=1000)
+    assert [r.start for r in kept] == [1150, 1300]
+    assert record(2)["to_s"] == 150

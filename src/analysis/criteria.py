@@ -16,6 +16,7 @@ from typing import Any
 from analysis.plan import Plan
 from analysis.raw import Request
 from analysis.stats import percentile
+from analysis.warmup import WARMUP_S
 from analysis.windows import WINDOW_S, Window, first_sustained
 
 # Mirror of k6/lib/thresholds.ts (a unit test keeps them in sync).
@@ -113,7 +114,8 @@ def soak_trend(requests: Sequence[Request], plan: Plan) -> dict[str, Any]:
     steady = plan.phase("steady")
     if steady is None or plan.t0 is None or steady.end_s - steady.start_s < 3 * SOAK_EDGE_S:
         return {"applicable": False}
-    first = baseline_stats(requests, plan.t0, steady.start_s, steady.start_s + SOAK_EDGE_S)
+    begin = max(steady.start_s, WARMUP_S)  # the first 10 min after warm-up (experiment 05)
+    first = baseline_stats(requests, plan.t0, begin, begin + SOAK_EDGE_S)
     last = baseline_stats(requests, plan.t0, steady.end_s - SOAK_EDGE_S, steady.end_s)
     ratio = last["p95_ms"] / first["p95_ms"] if first["p95_ms"] else math.nan
     return {

@@ -32,6 +32,8 @@ from pathlib import Path
 from typing import Any
 
 from analysis import compact, report
+from analysis.warmup import SOURCE as WARMUP_SOURCE
+from analysis.warmup import WARMUP_S
 from perflab import compose, conditions, phase_marks, traces
 from perflab.dockerapi import Docker, Sample, cores_between
 from perflab.paths import K6_DIR, RESULTS_DIR, ROOT, load_pin
@@ -451,8 +453,8 @@ def run(opts: RunOptions) -> int:
             "process_resources": sampler.summary(),
         },
         "request_timeout_ms": int(env["TIMEOUT_MS"]),
-        "warmup_excluded": None,
-        "warmup_note": "no warm-up window defined yet (Phase 4.5); nothing excluded",
+        "warmup_excluded": {"from_s": 0.0, "to_s": WARMUP_S, "source": WARMUP_SOURCE},
+        "warmup_note": "steady-state statistics in report.json exclude requests sent before this",
         "demo": {
             "version": pin.tag,
             "commit": pin.commit,
