@@ -13,6 +13,7 @@ perflab = "perflab.cli:main"
 
 [dependency-groups]
 dev = [
+    "matplotlib==3.10.3",
     "mypy==2.4.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
