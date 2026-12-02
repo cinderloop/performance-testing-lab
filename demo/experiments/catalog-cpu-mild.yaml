@@ -1,0 +1,10 @@
+# Experiment 07, configuration B (ADR 0012): product-catalog limited to 0.28 cores.
+# At L it uses about 0.18 cores, so this is about 64% utilisation of its quota. In the calibration
+# run it added about 22% to the api group's success p95 and doubled p99, with no errors.
+# Applied only with `perflab run --overlay demo/experiments/catalog-cpu-mild.yaml`.
+services:
+  product-catalog:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.28"

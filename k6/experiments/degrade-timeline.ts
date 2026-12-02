@@ -10,10 +10,15 @@ import { LOAD_PER_MIN } from "../scenarios/levels.ts";
 /** Concurrency at L measured in experiment 04 (λ × W = 19.77/s × 7.0 s). */
 export const CLOSED_VUS = 138;
 
+/**
+ * The stall (experiment 02) comes first, while the shop is healthy: in calibration, a CPU limit at
+ * the slowdown level pushed astronomy-db past its memory limit into a restart loop that outlasted
+ * the limit itself.
+ */
 export const DEGRADE_PHASES: readonly Phase[] = [
-  { name: "steady", durationS: 180, targetPerMin: LOAD_PER_MIN },
-  { name: "slowdown", durationS: 180, targetPerMin: LOAD_PER_MIN },
-  { name: "recovery_1", durationS: 90, targetPerMin: LOAD_PER_MIN },
+  { name: "steady", durationS: 240, targetPerMin: LOAD_PER_MIN },
   { name: "stall", durationS: 30, targetPerMin: LOAD_PER_MIN },
-  { name: "recovery_2", durationS: 240, targetPerMin: LOAD_PER_MIN },
+  { name: "recovery_1", durationS: 120, targetPerMin: LOAD_PER_MIN },
+  { name: "slowdown", durationS: 180, targetPerMin: LOAD_PER_MIN },
+  { name: "recovery_2", durationS: 180, targetPerMin: LOAD_PER_MIN },
 ];
