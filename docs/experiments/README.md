@@ -1,0 +1,49 @@
+# Experiments
+
+Each experiment answers one measurement question with runs from this lab. **The hypothesis is committed before any run or analysis**, in its own commit, so the git history shows what was expected before the data existed. Anything changed after that goes under *Deviations*, dated.
+
+| # | Experiment | Phase | Status |
+|---|---|---|---|
+| 01 | Open vs closed workload models | 4.1 | not started |
+| 02 | Coordinated omission | 4.2 | not started |
+| 03 | Percentile pitfalls | 4.3 | not started |
+| 04 | [Little's Law](04-littles-law.md) | 4.4 | pre-registered |
+| 05 | Warm-up | 4.5 | not started |
+| 06 | Load generator saturation | 4.6 | not started |
+| 07 | Run-to-run variance | 4.7 | not started |
+| 08 | SLO-based thresholds | 4.8 | not started |
+
+## Rules every experiment follows
+
+- **Numbers come from k6's raw per-request data**, never from dashboards. Each number links to the run whose `manifest.json` it came from.
+- **Successes and failures are reported separately**, with the error rate next to every latency.
+- **The run is the unit** when comparing configurations ([ADR 0007](../decisions/0007-statistics-unit.md)). Distributions use pooled raw data, never averaged per-run percentiles.
+- **Warm-up** is excluded once experiment 05 defines it. Every result states the window it excluded, including "none" for results computed before 05.
+- **Only valid runs** (`manifest.json` → `valid: true`) count. Invalid attempts are listed, not used.
+- **Results are relative to this laptop** ([environment](../environment.md)): the shape of a result should hold elsewhere, the numbers won't.
+- Statistics live in `src/analysis/inference.py`, tested against hand-computed values. Each experiment's analysis script is `src/analysis/experiments/eNN_*.py`, and it writes the numbers and charts the doc uses to `docs/experiments/data/` and `docs/experiments/img/`.
+
+## Template
+
+```markdown
+# NN: Title
+
+- Status: pre-registered | running | done
+- Pre-registered: <date> (commit <sha>, before any run)
+
+## 1. Question
+## 2. Hypothesis and expected outcome
+## 3. Method
+Scenario, settings, repeats, what's controlled, warm-up excluded, the analysis script.
+## 4. Results
+Charts and numbers, each linked to its run.
+## 5. Analysis
+What the results mean, including surprises.
+## 6. Limitations
+## 7. Reproduce it yourself (lab)
+Exact commands, roughly how long, which dashboard panels to watch and when, what the result
+should look like in shape (not exact numbers), why it happens, and one or two "try changing this"
+variations.
+## 8. Deviations
+Dated, only if the method changed after pre-registration.
+```
