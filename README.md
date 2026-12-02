@@ -57,6 +57,7 @@ UIs (loopback only): shop http://localhost:8080, Grafana http://localhost:8080/g
 | [0009](docs/decisions/0009-local-only-guard-and-ports.md) | local-target guard and loopback-only ports |
 | [0010](docs/decisions/0010-open-and-closed-models.md) | open workload model for load scenarios, closed only for smoke |
 | [0011](docs/decisions/0011-observability.md) | k6 metrics over OTLP, a trace ID per request, saved traces, dashboards as code, opt-in profiling |
+| [0012](docs/decisions/0012-overlays-and-interventions.md) | experiment configurations as compose overlays; mid-run changes as recorded interventions |
 
 ## Credit
 

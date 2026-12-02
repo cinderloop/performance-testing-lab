@@ -26,6 +26,7 @@ class RunFacts:
     usage_report_disabled: bool
     display_sleep_prevented: bool
     events_during_run: list[str] = field(default_factory=list)
+    intervention_failures: list[str] = field(default_factory=list)
 
 
 def condition_reasons(when: str, c: Conditions | None) -> list[str]:
@@ -68,6 +69,7 @@ def invalid_reasons(f: RunFacts) -> list[str]:
     if not f.usage_report_disabled:
         reasons.append("k6 usage reporting was not disabled")
     reasons += [f"during the reset or run: {e}" for e in f.events_during_run]
+    reasons += f.intervention_failures
     if not f.display_sleep_prevented:
         reasons.append("display/system sleep was not prevented (caffeinate)")
     return reasons

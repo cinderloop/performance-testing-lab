@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from analysis import report
-from perflab import compose, dashboards, phase_marks, traces
+from perflab import compose, dashboards, interventions, phase_marks, traces
 from perflab.paths import K6_DIR, ROOT, UPSTREAM_DIR, load_pin
 from perflab.ports import port_violations, published_ports
 from perflab.reset import reset
@@ -209,6 +209,15 @@ def cmd_dashboards(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    try:
+        planned = [interventions.parse(i) for i in args.intervene]
+        compose.use_overlays([Path(o) for o in args.overlay])  # validated before anything starts
+    except ValueError as e:
+        print(f"perflab run: {e}", file=sys.stderr)
+        return 2
+    if args.k6_cpus is not None and args.k6_cpus <= 0:
+        print("perflab run: --k6-cpus must be > 0", file=sys.stderr)
+        return 2
     return run(
         RunOptions(
             scenario=args.scenario,
@@ -217,6 +226,9 @@ def cmd_run(args: argparse.Namespace) -> int:
             require_valid=args.require_valid,
             k6_args=args.k6_args,
             env=dict(kv.split("=", 1) for kv in args.env),
+            overlays=[Path(o) for o in args.overlay],
+            interventions=planned,
+            k6_cpus=args.k6_cpus,
         )
     )
 
@@ -279,6 +291,23 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         metavar="KEY=VALUE",
         help="extra environment for the k6 script (recorded in the manifest)",
+    )
+    run_p.add_argument(
+        "--overlay",
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="experiment compose overlay from demo/experiments/ (ADR 0012; not for baselines)",
+    )
+    run_p.add_argument(
+        "--intervene",
+        action="append",
+        default=[],
+        metavar="S:ACTION:SERVICE[:VALUE]",
+        help="change a service mid-run, e.g. 180:cpus:product-catalog:0.2 or 450:pause:cart",
+    )
+    run_p.add_argument(
+        "--k6-cpus", type=float, default=None, help="limit k6's own container CPU (experiment 06)"
     )
     run_p.add_argument("k6_args", nargs=argparse.REMAINDER, help="extra k6 arguments after --")
     run_p.set_defaults(f=cmd_run)

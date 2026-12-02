@@ -1,0 +1,101 @@
+"""Interventions (ADR 0012): parsing, commands and the clean-up after a run."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from perflab import compose
+from perflab.interventions import Intervention, failures, parse, undo
+from perflab.runner import k6_command
+
+
+def test_parse_valid_specs() -> None:
+    assert parse("180:cpus:product-catalog:0.2") == Intervention(
+        180, "cpus", "product-catalog", "0.2"
+    )
+    assert parse("450:pause:product-catalog") == Intervention(450, "pause", "product-catalog")
+    assert parse("0.5:unpause:cart").at_s == 0.5
+
+
+@pytest.mark.parametrize(
+    ("spec", "message"),
+    [
+        ("180:cpus:product-catalog", "needs a value"),
+        ("180:cpus:product-catalog:-1", ">= 0"),
+        ("180:cpus:product-catalog:lots", ">= 0"),
+        ("180:pause:product-catalog:1", "takes no value"),
+        ("180:kill:product-catalog", "action must be"),
+        ("180:pause:grafana", "isn't an app-tier service"),
+        ("180:pause:k6", "isn't an app-tier service"),
+        ("soon:pause:cart", "isn't a number"),
+        ("-5:pause:cart", ">= 0"),
+        ("pause:cart", "expected"),
+    ],
+)
+def test_parse_rejects(spec: str, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        parse(spec)
+
+
+def test_commands() -> None:
+    assert parse("1:cpus:cart:0.5").command("cart") == ["docker", "update", "--cpus", "0.5", "cart"]
+    assert parse("1:pause:cart").command("cart") == ["docker", "pause", "cart"]
+
+
+def test_undo_restores_what_is_left_applied() -> None:
+    left = [parse("1:cpus:cart:0.5"), parse("2:pause:product-catalog")]
+    assert undo(left) == [
+        Intervention(0, "cpus", "cart", "0"),
+        Intervention(0, "unpause", "product-catalog"),
+    ]
+    # Already restored within the run: nothing to undo.
+    done = [
+        parse("1:cpus:cart:0.5"),
+        parse("2:cpus:cart:0"),
+        parse("3:pause:cart"),
+        parse("4:unpause:cart"),
+    ]
+    assert undo(done) == []
+
+
+def test_failures_make_the_run_invalid() -> None:
+    records = [
+        {"planned_s": 180, "action": "cpus", "service": "cart", "ok": True},
+        {"planned_s": 450, "action": "pause", "service": "cart", "ok": False, "error": "boom"},
+    ]
+    assert failures(records) == ["intervention failed: 450s pause cart (boom)"]
+
+
+def test_k6_cpu_limit_goes_on_the_container() -> None:
+    cmd = k6_command(
+        image="img",
+        network="net",
+        container="k6-x",
+        scenario="scenarios/smoke.ts",
+        results=Path("/tmp/r"),
+        env={},
+        k6_args=[],
+        cpus=0.25,
+    )
+    i = cmd.index("--cpus")
+    assert cmd[i + 1] == "0.25"
+    assert i < cmd.index("img")  # a docker option, before the image
+    assert "--cpus" not in k6_command(
+        image="img",
+        network="net",
+        container="k6-x",
+        scenario="scenarios/smoke.ts",
+        results=Path("/tmp/r"),
+        env={},
+        k6_args=[],
+    )
+
+
+def test_overlays_must_live_in_demo_experiments(tmp_path: Path) -> None:
+    stray = tmp_path / "x.yaml"
+    stray.write_text("services: {}\n")
+    with pytest.raises(ValueError, match="demo/experiments"):
+        compose.use_overlays([stray])
+    compose.use_overlays([])

@@ -36,6 +36,7 @@ from analysis.warmup import SOURCE as WARMUP_SOURCE
 from analysis.warmup import WARMUP_S
 from perflab import compose, conditions, phase_marks, traces
 from perflab.dockerapi import Docker, Sample, cores_between
+from perflab.interventions import Intervention, Scheduler, failures
 from perflab.paths import K6_DIR, RESULTS_DIR, ROOT, load_pin
 from perflab.reset import SHOP, check_loadgen, reset
 from perflab.validity import RunFacts, invalid_reasons, summarize
@@ -53,6 +54,9 @@ class RunOptions:
     require_valid: bool = False
     k6_args: list[str] = field(default_factory=list)
     env: dict[str, str] = field(default_factory=dict)
+    overlays: list[Path] = field(default_factory=list)  # ADR 0012
+    interventions: list[Intervention] = field(default_factory=list)
+    k6_cpus: float | None = None
 
 
 def make_run_id(scenario: str, now: datetime | None = None) -> str:
@@ -95,6 +99,7 @@ def k6_command(
     results: Path,
     env: dict[str, str],
     k6_args: list[str],
+    cpus: float | None = None,
 ) -> list[str]:
     """The exact `docker create` command for the k6 container (recorded in the manifest).
 
@@ -114,6 +119,7 @@ def k6_command(
         f"{K6_DIR}:/k6:ro",
         "-v",
         f"{results}:/results",
+        *(["--cpus", str(cpus)] if cpus is not None else []),
         image,
         "run",
         "--quiet",
@@ -311,6 +317,18 @@ class ResourceSampler(threading.Thread):
         }
 
 
+def with_t0(records: list[dict[str, Any]], out_dir: Path) -> list[dict[str, Any]]:
+    """Add each intervention's time relative to the scenario clock (t0), for analysis."""
+    plan_file = out_dir / "scenario-plan.json"
+    t0_ms = json.loads(plan_file.read_text()).get("t0Ms") if plan_file.exists() else None
+    if t0_ms is None:
+        return records
+    return [
+        {**r, "after_t0_s": round(r["at_epoch"] - t0_ms / 1000, 3)} if "at_epoch" in r else r
+        for r in records
+    ]
+
+
 def run(opts: RunOptions) -> int:
     def say(msg: str) -> None:
         print(f"[run] {msg}", file=sys.stderr, flush=True)
@@ -324,6 +342,7 @@ def run(opts: RunOptions) -> int:
         return 2
 
     pin = load_pin()
+    compose.use_overlays(opts.overlays)
     run_id = make_run_id(opts.scenario)
     container = f"k6-{run_id}"
     started = datetime.now(UTC)
@@ -380,6 +399,7 @@ def run(opts: RunOptions) -> int:
         results=out_dir,
         env=env,
         k6_args=opts.k6_args,
+        cpus=opts.k6_cpus,
     )
     k6_version = _out("docker", "run", "--rm", "--network", "none", pin.k6_image, "version")
     flags = live_flags()
@@ -387,7 +407,10 @@ def run(opts: RunOptions) -> int:
     say(f"run {run_id}: starting k6 ({pin.k6_image.split('@')[0]}) on network {pin.network}")
     subprocess.run(create, check=True, capture_output=True)
     k6_started = datetime.now(UTC)
+    names = {n: s.get("container_name", n) for n, s in config["services"].items()}
+    scheduler = Scheduler(opts.interventions, names)
     subprocess.run(["docker", "start", container], check=True, capture_output=True)
+    scheduler.begin()
     sampler = ResourceSampler(docker, container, out_dir / "k6-resources.csv")
     sampler.start()
     with (out_dir / "k6-stdout.log").open("w") as log:
@@ -405,6 +428,8 @@ def run(opts: RunOptions) -> int:
     sys.stdout.flush()
     exit_code = int(_out("docker", "wait", container) or -1)
     k6_finished = datetime.now(UTC)
+    scheduler.stop()
+    interventions = with_t0(scheduler.records, out_dir)
     sampler.join(timeout=10)
     subprocess.run(["docker", "rm", container], check=False, capture_output=True)
 
@@ -426,6 +451,7 @@ def run(opts: RunOptions) -> int:
         conditions_after=after,
         display_sleep_prevented=display_ok,
         events_during_run=conditions.power_log_events(started, datetime.now(UTC)),
+        intervention_failures=failures(interventions),
     )
     reasons = invalid_reasons(facts)
 
@@ -478,6 +504,14 @@ def run(opts: RunOptions) -> int:
             "power_log_during_run": facts.events_during_run,
         },
         "other_containers": facts.other_containers,
+        "experiment_config": {
+            "overlays": [
+                {"path": str(o.relative_to(ROOT)), "sha256": compact.sha256(o)}
+                for o in opts.overlays
+            ],
+            "interventions": interventions,
+            "k6_cpus": opts.k6_cpus,
+        },
         "files": [*sorted(p.name for p in out_dir.iterdir()), "manifest.json"],
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
