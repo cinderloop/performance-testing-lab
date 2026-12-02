@@ -8,7 +8,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 02 | Coordinated omission | 4.2 | not started |
 | 03 | Percentile pitfalls | 4.3 | not started |
 | 04 | [Little's Law](04-littles-law.md) | 4.4 | done |
-| 05 | Warm-up | 4.5 | not started |
+| 05 | [Warm-up](05-warm-up.md) | 4.5 | pre-registered |
 | 06 | Load generator saturation | 4.6 | not started |
 | 07 | Run-to-run variance | 4.7 | not started |
 | 08 | SLO-based thresholds | 4.8 | not started |
