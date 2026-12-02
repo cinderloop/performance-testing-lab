@@ -8,7 +8,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 02 | Coordinated omission | 4.2 | not started |
 | 03 | Percentile pitfalls | 4.3 | not started |
 | 04 | [Little's Law](04-littles-law.md) | 4.4 | done |
-| 05 | [Warm-up](05-warm-up.md) | 4.5 | pre-registered |
+| 05 | [Warm-up](05-warm-up.md) | 4.5 | done: **150 s** excluded |
 | 06 | Load generator saturation | 4.6 | not started |
 | 07 | Run-to-run variance | 4.7 | not started |
 | 08 | SLO-based thresholds | 4.8 | not started |
@@ -18,7 +18,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 - **Numbers come from k6's raw per-request data**, never from dashboards. Each number links to the run whose `manifest.json` it came from.
 - **Successes and failures are reported separately**, with the error rate next to every latency.
 - **The run is the unit** when comparing configurations ([ADR 0007](../decisions/0007-statistics-unit.md)). Distributions use pooled raw data, never averaged per-run percentiles.
-- **Warm-up** is excluded once experiment 05 defines it. Every result states the window it excluded, including "none" for results computed before 05.
+- **Warm-up: the first 150 s** after k6 starts are excluded from steady-state statistics ([experiment 05](05-warm-up.md)). Every result states the window it excluded, including "none" for results computed before 05.
 - **Only valid runs** (`manifest.json` → `valid: true`) count. Invalid attempts are listed, not used.
 - **Results are relative to this laptop** ([environment](../environment.md)): the shape of a result should hold elsewhere, the numbers won't.
 - Statistics live in `src/analysis/inference.py`, tested against hand-computed values. Each experiment's analysis script is `src/analysis/experiments/eNN_*.py`, and it writes the numbers and charts the doc uses to `docs/experiments/data/` and `docs/experiments/img/`.

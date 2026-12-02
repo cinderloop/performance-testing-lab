@@ -135,7 +135,7 @@ The other two defaults (soak, stress) need those runs' `k6-raw.json.gz`. Get the
 
 **Try changing this:**
 - Raise the think time in `k6/journeys/journeys.ts` (`THINK_MIN_S`/`THINK_MAX_S`). W and the VU count rise in proportion, while the shop's request rate and in-flight requests stay the same. That shows VUs aren't load.
-- In `k6/scenarios/stress.ts`, set `preAllocatedVUs` to the expected peak (about 2,500). The pre-registered expectation: the drops at 1.25 × B mostly disappear, because they came from VU creation, not from the cap.
+- In `k6/scenarios/stress.ts`, set `preAllocatedVUs` to the expected peak (about 2,500). Expected (untested here): the drops at 1.25 × B mostly disappear, because they came from VU creation, not from the cap.
 
 ## 8. Deviations
 
