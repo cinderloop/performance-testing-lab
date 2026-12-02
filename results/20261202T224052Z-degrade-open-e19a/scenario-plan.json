@@ -1,0 +1,51 @@
+{
+  "plan": {
+    "scenario": "degrade-open",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "steady",
+        "durationS": 240,
+        "targetPerMin": 1186,
+        "startS": 0,
+        "endS": 240,
+        "startPerMin": 1186
+      },
+      {
+        "name": "stall",
+        "durationS": 30,
+        "targetPerMin": 1186,
+        "startS": 240,
+        "endS": 270,
+        "startPerMin": 1186
+      },
+      {
+        "name": "recovery_1",
+        "durationS": 120,
+        "targetPerMin": 1186,
+        "startS": 270,
+        "endS": 390,
+        "startPerMin": 1186
+      },
+      {
+        "name": "slowdown",
+        "durationS": 180,
+        "targetPerMin": 1186,
+        "startS": 390,
+        "endS": 570,
+        "startPerMin": 1186
+      },
+      {
+        "name": "recovery_2",
+        "durationS": 180,
+        "targetPerMin": 1186,
+        "startS": 570,
+        "endS": 750,
+        "startPerMin": 1186
+      }
+    ],
+    "totalS": 750
+  },
+  "t0Ms": 1796251320259
+}
