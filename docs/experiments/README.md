@@ -4,8 +4,8 @@ Each experiment answers one measurement question with runs from this lab. **The 
 
 | # | Experiment | Phase | Status |
 |---|---|---|---|
-| 01 | [Open vs closed workload models](01-open-vs-closed.md) | 4.1 | pre-registered |
-| 02 | [Coordinated omission](02-coordinated-omission.md) | 4.2 | pre-registered |
+| 01 | [Open vs closed workload models](01-open-vs-closed.md) | 4.1 | done: stall under-reported by the closed model; slowdown didn't collapse |
+| 02 | [Coordinated omission](02-coordinated-omission.md) | 4.2 | done: closed model recorded 1/5 of the stall's requests |
 | 03 | [Percentile pitfalls](03-percentile-pitfalls.md) | 4.3 | done |
 | 04 | [Little's Law](04-littles-law.md) | 4.4 | done |
 | 05 | [Warm-up](05-warm-up.md) | 4.5 | done: **150 s** excluded |
