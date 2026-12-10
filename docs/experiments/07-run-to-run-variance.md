@@ -54,4 +54,4 @@ Each run is one sample ([ADR 0007](../decisions/0007-statistics-unit.md)). The v
 
 ## 8. Deviations
 
-None yet.
+- **The first B run was discarded and repeated** (`20261210T122544Z-load-5405`). The runner crashed after the load finished, while writing `manifest.json`: it couldn't record an overlay given as a relative path. Without a manifest the run isn't evidence. It was discarded for that reason alone, before any A/B comparison was computed, although its overall steady p95 (7.2 ms) had been seen in the log. The remaining runs continue the A B order with the fixed runner; the fix only changes how the overlay's path is recorded.

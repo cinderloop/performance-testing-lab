@@ -8,7 +8,8 @@ import pytest
 
 from perflab import compose
 from perflab.interventions import Intervention, failures, parse, undo
-from perflab.runner import k6_command
+from perflab.paths import ROOT
+from perflab.runner import k6_command, overlay_record
 
 
 def test_parse_valid_specs() -> None:
@@ -117,3 +118,13 @@ def test_overlays_must_live_in_demo_experiments(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="demo/experiments"):
         compose.use_overlays([stray])
     compose.use_overlays([])
+
+
+def test_overlay_record_accepts_relative_and_absolute_paths(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A relative path (what the docs use) crashed the manifest after a full measured run.
+    rel = "demo/experiments/catalog-cpu-mild.yaml"
+    monkeypatch.chdir(ROOT)
+    assert overlay_record(Path(rel)) == overlay_record(ROOT / rel)
+    assert overlay_record(Path(rel))["path"] == rel

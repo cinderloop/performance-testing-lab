@@ -46,6 +46,12 @@ DEFAULT_TIMEOUT_MS = 10_000  # mirrors k6/lib/config.ts (ADR 0008)
 RAW_FILE = "k6-raw.json.gz"
 
 
+def overlay_record(path: Path) -> dict[str, str]:
+    """Manifest entry for an overlay. The CLI takes it relative to the current directory."""
+    full = path.resolve()
+    return {"path": str(full.relative_to(ROOT.resolve())), "sha256": compact.sha256(full)}
+
+
 @dataclass
 class RunOptions:
     scenario: str
@@ -505,10 +511,7 @@ def run(opts: RunOptions) -> int:
         },
         "other_containers": facts.other_containers,
         "experiment_config": {
-            "overlays": [
-                {"path": str(o.relative_to(ROOT)), "sha256": compact.sha256(o)}
-                for o in opts.overlays
-            ],
+            "overlays": [overlay_record(o) for o in opts.overlays],
             "interventions": interventions,
             "k6_cpus": opts.k6_cpus,
         },
