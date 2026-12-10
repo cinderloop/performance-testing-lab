@@ -1,0 +1,440 @@
+{
+ "baseline_runs": [
+  "20261128T230521Z-load-82b7",
+  "20261202T153214Z-warmup-613a",
+  "20261202T154355Z-warmup-d594",
+  "20261202T155533Z-warmup-cb0f",
+  "20261202T160708Z-warmup-bf1f",
+  "20261202T161843Z-warmup-4023",
+  "20261210T121209Z-load-5611",
+  "20261210T125335Z-load-c698",
+  "20261210T132049Z-load-b272",
+  "20261210T134801Z-load-21b6",
+  "20261210T141522Z-load-db19"
+ ],
+ "limits": {
+  "page": {
+   "mean_ms": 3.133727272727273,
+   "worst_ms": 3.599,
+   "cv": 0.1295189600312428,
+   "mean_plus_25pct_ms": 3.9171590909090916,
+   "warn_ms": 3.9,
+   "slo_ms": 300.0,
+   "slo_over_mean": 95.73264483188765,
+   "baseline_runs_warned": 0
+  },
+  "api": {
+   "mean_ms": 7.397363636363636,
+   "worst_ms": 8.028,
+   "cv": 0.03564772360786155,
+   "mean_plus_25pct_ms": 9.246704545454545,
+   "warn_ms": 9.3,
+   "slo_ms": 200.0,
+   "slo_over_mean": 27.036659252067693,
+   "baseline_runs_warned": 0
+  },
+  "flags": {
+   "mean_ms": 0.6801818181818182,
+   "worst_ms": 0.725,
+   "cv": 0.03215541067620263,
+   "mean_plus_25pct_ms": 0.8502272727272728,
+   "warn_ms": 0.9,
+   "slo_ms": 100.0,
+   "slo_over_mean": 147.0195134990644,
+   "baseline_runs_warned": 0
+  },
+  "api_checkout": {
+   "mean_ms": 13.847818181818182,
+   "worst_ms": 14.588,
+   "cv": 0.03231145399518019,
+   "mean_plus_25pct_ms": 17.309772727272726,
+   "warn_ms": 17.4,
+   "slo_ms": 1000.0,
+   "slo_over_mean": 72.21354200858684,
+   "baseline_runs_warned": 0
+  }
+ },
+ "other_runs": [
+  {
+   "run": "20261119T202009Z-smoke-8de5",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 17.055,
+    "api": 26.231,
+    "flags": 1.06,
+    "api_checkout": 109.597
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261129T001012Z-stress-c600",
+   "error_rate": 0.21782,
+   "p95_ms": {
+    "page": 630.178,
+    "api": 102.023,
+    "flags": 1.429,
+    "api_checkout": 39.887
+   },
+   "fails": [
+    "page",
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261129T010819Z-stress-555a",
+   "error_rate": 0.24092,
+   "p95_ms": {
+    "page": 2251.769,
+    "api": 471.812,
+    "flags": 9.379,
+    "api_checkout": 25.292
+   },
+   "fails": [
+    "page",
+    "api",
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261201T153458Z-spike-4907",
+   "error_rate": 0.01069,
+   "p95_ms": {
+    "page": 6.146,
+    "api": 25.708,
+    "flags": 0.899,
+    "api_checkout": 29.577
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261201T154911Z-soak-7fc7",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 2.633,
+    "api": 7.316,
+    "flags": 0.673,
+    "api_checkout": 13.629
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261201T211718Z-smoke-0b61",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 6.968,
+    "api": 23.766,
+    "flags": 0.996,
+    "api_checkout": 94.248
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261201T211942Z-spike-117c",
+   "error_rate": 0.01574,
+   "p95_ms": {
+    "page": 6.075,
+    "api": 25.043,
+    "flags": 0.872,
+    "api_checkout": 27.853
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T211546Z-degrade-open-3c6d",
+   "error_rate": 0.01152,
+   "p95_ms": {
+    "page": 2.846,
+    "api": 13.761,
+    "flags": 0.691,
+    "api_checkout": 30.605
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T212957Z-degrade-closed-0456",
+   "error_rate": 0.00209,
+   "p95_ms": {
+    "page": 3.807,
+    "api": 17.475,
+    "flags": 0.678,
+    "api_checkout": 52.723
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T214409Z-degrade-open-e51e",
+   "error_rate": 0.01123,
+   "p95_ms": {
+    "page": 3.706,
+    "api": 12.343,
+    "flags": 0.701,
+    "api_checkout": 30.38
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T215821Z-degrade-closed-e3d1",
+   "error_rate": 0.00267,
+   "p95_ms": {
+    "page": 3.754,
+    "api": 17.007,
+    "flags": 0.669,
+    "api_checkout": 47.721
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T221233Z-degrade-open-0130",
+   "error_rate": 0.02526,
+   "p95_ms": {
+    "page": 3.755,
+    "api": 62.163,
+    "flags": 0.773,
+    "api_checkout": 162.621
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T222643Z-degrade-closed-f3f4",
+   "error_rate": 0.00292,
+   "p95_ms": {
+    "page": 4.283,
+    "api": 28.347,
+    "flags": 0.83,
+    "api_checkout": 60.188
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T224052Z-degrade-open-e19a",
+   "error_rate": 0.02332,
+   "p95_ms": {
+    "page": 4.225,
+    "api": 32.987,
+    "flags": 0.832,
+    "api_checkout": 69.356
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T225507Z-degrade-closed-2404",
+   "error_rate": 0.00232,
+   "p95_ms": {
+    "page": 4.408,
+    "api": 29.241,
+    "flags": 0.812,
+    "api_checkout": 62.746
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T230914Z-degrade-open-1642",
+   "error_rate": 0.02332,
+   "p95_ms": {
+    "page": 4.169,
+    "api": 23.091,
+    "flags": 0.799,
+    "api_checkout": 53.409
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261202T232324Z-degrade-closed-b47d",
+   "error_rate": 0.0029,
+   "p95_ms": {
+    "page": 4.825,
+    "api": 38.751,
+    "flags": 0.894,
+    "api_checkout": 82.496
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261210T123956Z-load-f758",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 3.546,
+    "api": 7.747,
+    "flags": 0.669,
+    "api_checkout": 15.205
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T130713Z-load-45f2",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 3.597,
+    "api": 7.944,
+    "flags": 0.68,
+    "api_checkout": 15.262
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T133424Z-load-b0eb",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 3.564,
+    "api": 7.857,
+    "flags": 0.677,
+    "api_checkout": 16.025
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T140143Z-load-f1a3",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 2.74,
+    "api": 7.701,
+    "flags": 0.679,
+    "api_checkout": 15.627
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T142900Z-load-70f4",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 3.342,
+    "api": 9.024,
+    "flags": 0.74,
+    "api_checkout": 17.211
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T185904Z-k6-saturation-91a3",
+   "error_rate": 0.07,
+   "p95_ms": {
+    "page": 200.743,
+    "api": 203.802,
+    "flags": 194.037,
+    "api_checkout": 206.16
+   },
+   "fails": [
+    "api",
+    "flags",
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261210T191305Z-k6-saturation-9926",
+   "error_rate": 0.0,
+   "p95_ms": {
+    "page": 3.889,
+    "api": 10.981,
+    "flags": 0.698,
+    "api_checkout": 18.032
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T192649Z-k6-saturation-267b",
+   "error_rate": 0.064,
+   "p95_ms": {
+    "page": 202.07,
+    "api": 205.931,
+    "flags": 194.893,
+    "api_checkout": 209.318
+   },
+   "fails": [
+    "api",
+    "flags",
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261210T194037Z-k6-saturation-f404",
+   "error_rate": 0.00079,
+   "p95_ms": {
+    "page": 3.106,
+    "api": 10.841,
+    "flags": 0.704,
+    "api_checkout": 17.389
+   },
+   "fails": [],
+   "warns": []
+  },
+  {
+   "run": "20261210T195421Z-k6-saturation-c3cf",
+   "error_rate": 0.03967,
+   "p95_ms": {
+    "page": 297.792,
+    "api": 299.191,
+    "flags": 292.715,
+    "api_checkout": 304.598
+   },
+   "fails": [
+    "api",
+    "flags",
+    "errors"
+   ],
+   "warns": []
+  },
+  {
+   "run": "20261210T200807Z-k6-saturation-c2de",
+   "error_rate": 0.00103,
+   "p95_ms": {
+    "page": 3.849,
+    "api": 10.979,
+    "flags": 0.717,
+    "api_checkout": 17.366
+   },
+   "fails": [
+    "errors"
+   ],
+   "warns": []
+  }
+ ]
+}

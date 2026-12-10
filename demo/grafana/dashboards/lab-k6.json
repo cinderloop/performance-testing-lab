@@ -436,7 +436,7 @@
         "type": "prometheus",
         "uid": "webstore-metrics"
       },
-      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers. Provisional limits: page 1000 ms, api 500, flags 500.",
+      "description": "k6 OTLP metrics, exported every 10 s; rates over 30 s. Percentiles are interpolated within histogram buckets, so they're approximate; use the run's raw data (perflab report) for numbers. Limits (docs/thresholds.md): page 300 ms, api 200, flags 100.",
       "fieldConfig": {
         "defaults": {
           "custom": {
@@ -463,11 +463,11 @@
               },
               {
                 "color": "orange",
-                "value": 500
+                "value": 100
               },
               {
                 "color": "red",
-                "value": 1000
+                "value": 300
               }
             ]
           },

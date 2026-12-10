@@ -1,10 +1,11 @@
-"""Pass criteria computed from raw data (docs/thresholds.md). All PROVISIONAL until Phase 4.8.
+"""Pass criteria computed from raw data (docs/thresholds.md, ADR 0013).
 
 - Recovery (stress, spike): time from the start of the load drop until three consecutive 10 s
   windows are back within tolerance of the baseline.
-- Breakpoint: the highest planned arrival rate before the provisional thresholds fail for three
+- Breakpoint: the highest planned arrival rate before BREAKPOINT_* limits fail for three
   consecutive 10 s windows.
 - Soak trend: success p95 in the last 10 minutes of the steady phase vs the first 10 minutes.
+- Slower than usual: a group's success p95 above this laptop's usual range. Warns, never fails.
 """
 
 from __future__ import annotations
@@ -19,31 +20,38 @@ from analysis.stats import percentile
 from analysis.warmup import WARMUP_S
 from analysis.windows import WINDOW_S, Window, first_sustained
 
-# Mirror of k6/lib/thresholds.ts (a unit test keeps them in sync).
-ERROR_RATE_LIMIT = 0.01
-GROUP_P95_LIMIT_MS: dict[str, float] = {"page": 1000, "api": 500, "flags": 500}
+# What "breaking" means to the breakpoint scenario. These aren't the SLOs, and they stay fixed:
+# every load level is a fraction of the breakpoint they measured (ADR 0013).
+BREAKPOINT_ERROR_RATE = 0.01
+BREAKPOINT_P95_MS: dict[str, float] = {"page": 1000, "api": 500, "flags": 500}
 
-# Recovery tolerance (ASSUMPTION, provisional).
+# "Slower than usual" (warning only): about 25% above the mean success p95 of this laptop's
+# baseline runs at L, after the warm-up (docs/experiments/08-slo-thresholds.md). The SLOs
+# themselves are k6 thresholds (k6/lib/thresholds.ts).
+WARN_P95_MS: dict[str, float] = {"page": 3.9, "api": 9.3, "flags": 0.9, "api_checkout": 17.4}
+WARN_SCENARIOS = ("load", "soak")  # the scenarios that run at L, where those means were measured
+
+# Recovery tolerance (ASSUMPTION).
 RECOVERY_P95_FACTOR = 1.5
 RECOVERY_P95_SLACK_MS = 25.0
 RECOVERY_ERROR_SLACK = 0.01
 MIN_OK_PER_WINDOW = 20
 SUSTAINED_WINDOWS = 3
 
-# Soak trend (ASSUMPTION, provisional).
+# Soak trend (ASSUMPTION).
 SOAK_EDGE_S = 600.0
 SOAK_DEGRADED_FACTOR = 1.2
 
 
 def window_breaks_thresholds(w: Window) -> bool:
-    """True when a window violates the provisional error-rate or per-group p95 thresholds."""
+    """True when a window violates the breakpoint's error-rate or per-group p95 limits."""
     if w.requests == 0:
         return False
-    if w.error_rate >= ERROR_RATE_LIMIT:
+    if w.error_rate >= BREAKPOINT_ERROR_RATE:
         return True
     return any(
         len(w.by_group_ok_ms.get(g, [])) >= MIN_OK_PER_WINDOW and w.p95(g) >= limit
-        for g, limit in GROUP_P95_LIMIT_MS.items()
+        for g, limit in BREAKPOINT_P95_MS.items()
     )
 
 
@@ -62,7 +70,7 @@ def breakpoint(ws: Sequence[Window], plan: Plan) -> dict[str, Any]:
         "failing_window": _window_json(ws[first_bad]),
         "rule": (
             f"{SUSTAINED_WINDOWS} consecutive {WINDOW_S:.0f} s windows with error rate >= "
-            f"{ERROR_RATE_LIMIT:.0%} or success p95 above a group limit {GROUP_P95_LIMIT_MS}"
+            f"{BREAKPOINT_ERROR_RATE:.0%} or success p95 above a group limit {BREAKPOINT_P95_MS}"
         ),
     }
 
@@ -126,6 +134,20 @@ def soak_trend(requests: Sequence[Request], plan: Plan) -> dict[str, Any]:
         "degraded": ratio > SOAK_DEGRADED_FACTOR,
         "rule": f"degraded if last-10-min success p95 > {SOAK_DEGRADED_FACTOR} x first-10-min",
     }
+
+
+def slower_than_usual(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """Groups (and checkout) whose success p95 is above this laptop's usual range.
+
+    `report` is a run's report.json content, whose statistics already exclude the warm-up.
+    """
+    stats = {**report["by_group"], **report["by_endpoint"]}
+    out = []
+    for name, limit in WARN_P95_MS.items():
+        p95 = stats.get(name, {}).get("success_ms", {}).get("p95")
+        if p95 is not None and p95 > limit:
+            out.append({"name": name, "p95_ms": p95, "usual_limit_ms": limit})
+    return out
 
 
 def _r(v: float, digits: int = 4) -> float | None:

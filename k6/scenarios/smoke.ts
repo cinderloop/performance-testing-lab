@@ -3,14 +3,14 @@
  *
  * Load: closed model, 1 VU running each journey twice in a fixed order (6 sessions), think time
  * included. About 1 to 2 minutes.
- * Pass: no failed requests, every check passes, provisional latency thresholds hold.
+ * Pass: no failed requests, every check passes, SLO latency thresholds hold.
  */
 
 import exec from "k6/execution";
 
 import { checkJson } from "../lib/checks.ts";
 import { labOptions } from "../lib/options.ts";
-import { PROVISIONAL_THRESHOLDS } from "../lib/thresholds.ts";
+import { SLO_THRESHOLDS } from "../lib/thresholds.ts";
 import { KNOWN_PRODUCT_IDS, type JourneyName } from "../journeys/journeys.ts";
 import { client, config, handleSummaryWithPlan, runSession, setupClock } from "./common.ts";
 
@@ -26,7 +26,7 @@ export const options = labOptions(config, {
     },
   },
   thresholds: {
-    ...PROVISIONAL_THRESHOLDS,
+    ...SLO_THRESHOLDS,
     http_req_failed: ["rate==0"],
     checks: ["rate==1"],
   },

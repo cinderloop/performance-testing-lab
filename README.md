@@ -6,7 +6,7 @@ A local, reproducible lab for load testing the [OpenTelemetry Demo](https://gith
 
 Load is only ever sent to the local demo. A guard in every k6 script refuses any other host, and every tool is bound to `127.0.0.1`.
 
-**Status:** Phase 3 done: k6 metrics in Prometheus, a trace ID per request, dashboards as code, opt-in profiling ([docs/observability.md](docs/observability.md)). Phase 2: workload model, six scenarios and their baselines ([docs/scenarios.md](docs/scenarios.md)). Experiments come in later phases.
+**Status:** the lab, its dashboards and eight measurement experiments are done ([docs/experiments](docs/experiments/README.md)). Diagnosis experiments (finding bottlenecks, injecting faults) come next.
 
 ## Quick start
 
@@ -40,7 +40,7 @@ UIs (loopback only): shop http://localhost:8080, Grafana http://localhost:8080/g
 | `demo/grafana/` | generated lab dashboards (`make dashboards`) and their provisioning |
 | `tests/` | unit tests: `tests/k6` (guard, config) and `tests/python` (reset checks, validity, parsers, runner) |
 | `results/` | one directory per run |
-| `docs/` | [spike findings](docs/spike-findings.md), [environment](docs/environment.md), [reset protocol](docs/reset-protocol.md), [workload model](docs/workload-model.md), [thresholds](docs/thresholds.md), [scenarios](docs/scenarios.md), [observability](docs/observability.md), [decisions](docs/decisions/) |
+| `docs/` | [spike findings](docs/spike-findings.md), [environment](docs/environment.md), [reset protocol](docs/reset-protocol.md), [workload model](docs/workload-model.md), [thresholds](docs/thresholds.md), [scenarios](docs/scenarios.md), [observability](docs/observability.md), [experiments](docs/experiments/README.md), [article evidence](docs/article-evidence.md), [decisions](docs/decisions/) |
 
 ## Decisions so far
 
@@ -58,6 +58,7 @@ UIs (loopback only): shop http://localhost:8080, Grafana http://localhost:8080/g
 | [0010](docs/decisions/0010-open-and-closed-models.md) | open workload model for load scenarios, closed only for smoke |
 | [0011](docs/decisions/0011-observability.md) | k6 metrics over OTLP, a trace ID per request, saved traces, dashboards as code, opt-in profiling |
 | [0012](docs/decisions/0012-overlays-and-interventions.md) | experiment configurations as compose overlays; mid-run changes as recorded interventions |
+| [0013](docs/decisions/0013-slo-thresholds.md) | example SLOs fail a run; limits near this laptop's baseline only warn |
 
 ## Credit
 

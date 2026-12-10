@@ -79,6 +79,8 @@ def build(run_dir: Path) -> dict[str, Any]:
         report["windows"] = criteria.window_series(ws)
         report["recovery"] = criteria.recovery(rs, ws, plan)
         report["soak_trend"] = criteria.soak_trend(rs, plan)
+        if plan.scenario in criteria.WARN_SCENARIOS:
+            report["slower_than_usual"] = criteria.slower_than_usual(report)
         if plan.scenario == "breakpoint":
             report["breakpoint"] = criteria.breakpoint(ws, plan)
     return report
@@ -126,6 +128,11 @@ def text(report: dict[str, Any]) -> str:
         lines.append(
             f"  soak: p95 last/first 10 min = {soak['p95_ratio_last_over_first']}"
             f" ({'DEGRADED' if soak['degraded'] else 'stable'})"
+        )
+    for w in report.get("slower_than_usual", []):
+        lines.append(
+            f"  WARNING: slower than usual: {w['name']} p95 {w['p95_ms']} ms"
+            f" (usually under {w['usual_limit_ms']} ms on this laptop)"
         )
     return "\n".join(lines) + "\n"
 

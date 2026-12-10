@@ -3,13 +3,13 @@
  *
  * Load: open model, 2 min ramp, then 60 min at LOAD_PER_MIN. Why 60 min on a laptop: see
  * docs/workload-model.md ("Soak duration").
- * Pass: provisional thresholds over the whole run, plus no upward trend in success p95 between
+ * Pass: SLO thresholds over the whole run, plus no upward trend in success p95 between
  * the first and last 10 minutes of the steady phase (computed by `perflab report`).
  */
 
 import { labOptions } from "../lib/options.ts";
 import { plan, stages, vusFor, peakPerMin } from "../lib/phases.ts";
-import { PROVISIONAL_THRESHOLDS } from "../lib/thresholds.ts";
+import { SLO_THRESHOLDS } from "../lib/thresholds.ts";
 import {
   config,
   handleSummaryWithPlan,
@@ -36,7 +36,7 @@ export const options = labOptions(config, {
       gracefulStop: "30s",
     },
   },
-  thresholds: { ...PROVISIONAL_THRESHOLDS },
+  thresholds: { ...SLO_THRESHOLDS },
 });
 
 export const setup = setupClock;

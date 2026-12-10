@@ -324,8 +324,10 @@ def load_test() -> dict[str, Any]:
                             (_k6_quantile(0.95, "endpoint_group", "true"), "{{endpoint_group}}"),
                         ],
                         "ms",
-                        d + BUCKET_NOTE + " Provisional limits: page 1000 ms, api 500, flags 500.",
-                        thresholds=[(500, "orange"), (1000, "red")],
+                        d
+                        + BUCKET_NOTE
+                        + " Limits (docs/thresholds.md): page 300 ms, api 200, flags 100.",
+                        thresholds=[(100, "orange"), (300, "red")],
                     ),
                     Panel(
                         "Failure latency p50 / p95",

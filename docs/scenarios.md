@@ -4,13 +4,13 @@ The six k6 scenarios in [`k6/scenarios/`](../k6/scenarios/): what each one asks,
 
 > **Results are relative.** One laptop runs the app, its observability stack and k6. These numbers describe this lab, not the OpenTelemetry Demo's capacity. Each baseline is a **single run** so far; run-to-run variance is measured in Phase 4.7, and until then differences of a few percent mean nothing.
 
-All scenarios except smoke use the **open model** (`ramping-arrival-rate`, in sessions per minute), sized from one measured number, the breakpoint `B` ([workload-model.md](workload-model.md#load-levels)). Thresholds and computed criteria are **provisional** ([thresholds.md](thresholds.md)).
+All scenarios except smoke use the **open model** (`ramping-arrival-rate`, in sessions per minute), sized from one measured number, the breakpoint `B` ([workload-model.md](workload-model.md#load-levels)). Pass/fail limits are in [thresholds.md](thresholds.md).
 
 | Scenario | Question | Shape | Pass |
 |---|---|---|---|
 | [smoke](../k6/scenarios/smoke.ts) | does every journey work end to end? | closed: 1 VU, each journey twice in a fixed order | zero failed requests, every check, latency thresholds |
 | [breakpoint](../k6/scenarios/breakpoint.ts) | at what arrival rate does the baseline stop keeping up? | linear ramp 0 → 6000/min over 30 min, abort on failure | n/a: it **measures** `B` |
-| [load](../k6/scenarios/load.ts) | does it meet the thresholds at normal load? | 2 min ramp to `L` = 0.4 × B, 10 min steady | all provisional thresholds |
+| [load](../k6/scenarios/load.ts) | does it meet the thresholds at normal load? | 2 min ramp to `L` = 0.4 × B, 10 min steady | the SLO thresholds |
 | [stress](../k6/scenarios/stress.ts) | how does it fail beyond `B`, and does it recover? | 4 min at `L`, 3 min each at 0.75 / 1.0 / 1.25 / 1.5 × B, drop to `L`, 6 min recovery | **recovery** criterion |
 | [spike](../k6/scenarios/spike.ts) | what does a sudden surge do, and does it recover? | 4 min at `L`, 10 s surge to 1.25 × B, 1 min held, drop to `L`, 6 min recovery | **recovery** criterion |
 | [soak](../k6/scenarios/soak.ts) | does anything degrade over an hour? | 2 min ramp, 60 min at `L` | thresholds plus **soak trend** |
@@ -53,7 +53,7 @@ The first, invalid breakpoint run ([`…4235`](../results/20261119T202214Z-break
 
 ### Load
 
-At `L` (1186/min, 40% of B) the baseline meets every provisional threshold with a wide margin: zero errors, success p95 7.4 ms overall and 14 ms for checkout (threshold 2000 ms). The database wasn't restarted once.
+At `L` (1186/min, 40% of B) the baseline meets every threshold with a wide margin: zero errors, success p95 7.4 ms overall and 14 ms for checkout (limit 1000 ms). The database wasn't restarted once.
 
 ### Stress: three memory limits, in order
 

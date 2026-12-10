@@ -130,7 +130,7 @@ Mean of 5 runs per model. CI: 95% bootstrap interval of the open − closed diff
 
 - The slowdown didn't reach the predicted regime, so H1–H3 are "not confirmed", not "refuted": they remain untested for a slowdown severe enough to push latency to seconds.
 - The CPU limit stayed on from 570 s to the end of each run ([Deviations](#8-deviations)). Whole-run figures include 6 minutes under the limit instead of 3; the 150–570 s figures, which don't, lead to the same conclusions.
-- astronomy-db restarts are counted from Prometheus's 1-minute scrapes, so "first seen at 300 s" means "between 240 and 300 s".
+- astronomy-db restarts are counted from Prometheus, read at one-minute steps, so "first seen at 300 s" means "between 240 and 300 s".
 - One shop, one load level, one kind of slowdown (CPU on one service). The closed model used 138 VUs, the concurrency measured at L, so both models started from the same load.
 - **The monitoring may have disturbed the last runs** (found 2026-12-10, while analysing [experiment 07](07-run-to-run-variance.md)). In the last four runs (`e19a`, `2404`, `1642`, `b47d`: two per model) the conditions snapshots show the Docker VM using 1.5–2.7 cores, before and after the load, against 0.4–0.8 in the earlier ones; `f3f4`, the run before them, shows it only at the end. Experiment 07 traced the same pattern to Prometheus reaching its memory limit. Prometheus no longer holds this batch's data, so here that's likely but not confirmed. Both models were affected about equally.
 - Five runs per model; the permutation test can't go below p = 0.008.

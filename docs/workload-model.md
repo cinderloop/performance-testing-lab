@@ -73,7 +73,7 @@ VU pools are sized by Little's Law (`vusFor`) with headroom, from a generous 20 
 
 ## Load levels
 
-All levels are expressed relative to one measured number, the **breakpoint** (`k6/scenarios/levels.ts`): the highest arrival rate at which the provisional thresholds still hold, measured by the breakpoint scenario on this machine.
+All levels are expressed relative to one measured number, the **breakpoint** (`k6/scenarios/levels.ts`): the highest arrival rate at which the [breakpoint limits](thresholds.md#computed-criteria) still hold, measured by the breakpoint scenario on this machine.
 
 | Level | Value | Basis |
 |---|---|---|

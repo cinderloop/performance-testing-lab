@@ -1,38 +1,48 @@
-# Thresholds (PROVISIONAL)
+# Thresholds
 
-Everything on this page is **provisional**. Phase 4.8 replaces it with thresholds derived from stated example SLOs and the measured baseline and run-to-run variance, recorded in an ADR. Until then these values are generous, SLO-style limits chosen up front. They were **not** tuned to this laptop's measured latency, so they can't be "passed by construction".
+Two levels, for two different questions ([ADR 0013](decisions/0013-slo-thresholds.md), evidence in [experiment 08](experiments/08-slo-thresholds.md)):
+- **Fail:** would shoppers notice? Example SLOs (service level objectives: the performance promised to users). They don't depend on this laptop.
+- **Warn:** is it slower than usual **here**? Limits from this laptop's own baseline runs. On another machine, measure your own.
 
-## k6 thresholds (`k6/lib/thresholds.ts`)
+## The limits
 
-Latency thresholds count **successful requests only** (`expected_response:true`). Failures are counted by the error-rate threshold instead, because fast failures would otherwise make latency look better.
+Success p95 over the run:
 
-| Metric | Threshold | Reasoning |
-|---|---|---|
-| Error rate (`http_req_failed`) | < 1% | a shop that fails 1 request in 100 is visibly broken |
-| Checks (`checks`) | > 99% | content checks catch wrong answers with a 200 status |
-| Page documents, success p95 | < 1000 ms | server time for the HTML only, so well under a typical page-load budget |
-| API calls, success p95 | < 500 ms | a page makes 3–10 of these, partly in sequence |
-| Flag evaluation, success p95 | < 500 ms | blocks feature rendering on every page |
-| Checkout, success p95 | < 2000 ms | does the most work (payment, shipping, email, Kafka), and users tolerate a slower "place order" |
+| What | Fail above | Warn above | Why this SLO |
+|---|---|---|---|
+| Pages | 300 ms | 3.9 ms | server time for the HTML only, a small part of a one-second page load |
+| API calls | 200 ms | 9.3 ms | a page makes 3–10 of these, partly in sequence |
+| Feature flags | 100 ms | 0.9 ms | every page waits for them before showing features |
+| Checkout | 1000 ms | 17.4 ms | does the most work, and people tolerate a slower "place order" |
 
-The Python analysis mirrors the per-group and error-rate limits (`src/analysis/criteria.py`), and a unit test fails if the two disagree.
+Also, with no warning level:
+
+| What | Fail unless |
+|---|---|
+| Failed requests (`http_req_failed`) | under 0.1% |
+| Content checks (`checks`) | over 99% pass |
+
+- **Only successful requests count towards latency.** Fast failures would make it look better, and they have their own limit.
+- **Fail limits are k6 thresholds** (`k6/lib/thresholds.ts`), over the whole run including the warm-up.
+- **Warn limits are checked by `perflab report`** (`src/analysis/criteria.py`) on load and soak runs, after the 150 s warm-up. A warning never fails a run or makes it invalid.
+- **A passing run isn't proof that nothing got slower.** A change has to reach roughly 25% to trigger a warning. For anything smaller, compare several runs ([experiment 07](experiments/07-run-to-run-variance.md)).
 
 ## Where they apply
 
-| Scenario | k6 thresholds | Computed criterion (`perflab report`, from raw data) |
+| Scenario | Fail limits (k6) | Computed criterion (`perflab report`, from raw data) |
 |---|---|---|
 | smoke | all of the above, plus **zero** failed requests and **100%** checks | none |
-| load | all of the above | none |
+| load | all of the above | **slower than usual** (warning) |
 | stress | none: exceeding them is the point | **recovery** |
 | spike | none | **recovery** |
-| soak | all of the above | **soak trend** |
+| soak | all of the above | **soak trend**, **slower than usual** (warning) |
 | breakpoint | abort conditions only (below) | **breakpoint** |
 
 ## Computed criteria
 
-All use **10 s windows** by request start time, matching the 10 s server-side metric resolution. All are provisional.
+All use **10 s windows** by request start time, matching the 10 s server-side metric resolution. Their tolerances are assumptions, not derived from the SLOs.
 
-**Breakpoint:**
+**Breakpoint** (its own fixed limits, not the SLOs: every load level is a fraction of the breakpoint they measured):
 - A window *fails* when its error rate is ≥ 1%, or when a group with at least 20 successes in the window has a success p95 at or above its limit (page 1000 ms, API 500 ms, flags 500 ms).
 - The breakpoint is the planned arrival rate at the start of the last good window before the **first 3 consecutive failing windows** (30 s).
 
@@ -54,8 +64,3 @@ k6 aborts the run (`abortOnFail`, evaluation delayed 60 s) when:
 - more than 100 sessions couldn't start (VUs exhausted).
 
 k6 evaluates thresholds over everything since the start, not per window, so the abort comes **after** the real breaking point. That's fine: it only has to end the run cleanly. The breakpoint itself is computed from the windows above. The ramp's end, 6000 sessions/min after 30 min, bounds the run regardless.
-
-## What to expect in Phase 4.8
-
-- Thresholds per endpoint group derived from example SLOs (for example "99% of API calls under 300 ms over a run").
-- A threshold is set only where the measured run-to-run variance (Phase 4.7) shows it can tell a real regression from noise.

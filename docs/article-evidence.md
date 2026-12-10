@@ -1,0 +1,26 @@
+# Article evidence
+
+Which experiment backs each article topic: the headline result, the chart and the runs. Every experiment page links each run's directory, which holds its `manifest.json`. Numbers are relative to [this laptop](environment.md).
+
+## Part 2: Measuring (Phase 4)
+
+| Topic | Experiment | Headline | Chart |
+|---|---|---|---|
+| Open vs closed workload models | [01](experiments/01-open-vs-closed.md) | Same 30 s outage, same load: the closed model reported 0.26% errors, the open model 1.89% | [chart](experiments/img/01-open-vs-closed.png) |
+| Coordinated omission | [02](experiments/02-coordinated-omission.md) | During the stall the closed model sent 5.4× fewer requests, so it never measured most of the waiting | [chart](experiments/img/01-open-vs-closed.png) (same runs) |
+| Percentile pitfalls | [03](experiments/03-percentile-pitfalls.md) | Averaging each endpoint's p95 understates the real p95 by 28%. Averaging identical runs is harmless | [chart](experiments/img/03-percentile-pitfalls.png) |
+| Little's Law | [04](experiments/04-littles-law.md) | Holds to within 0.02% at steady load. "138 users" means about one request in flight | [chart](experiments/img/04-littles-law.png) |
+| Warm-up | [05](experiments/05-warm-up.md) | The median starts 14–20% high and settles within about two minutes; the p95 shows no warm-up | [chart](experiments/img/05-warm-up.png) |
+| Load generator saturation | [06](experiments/06-load-generator-saturation.md) | A k6 short of CPU reported a p95 of about 90 ms for a 7 ms shop, then made the shop fail | [chart](experiments/img/06-load-generator-saturation.png) |
+| Run-to-run variance | [07](experiments/07-run-to-run-variance.md) | A real 7.7% slowdown was detected, barely (p = 0.048). Counting requests instead of runs looks 9× more precise than it is | [chart](experiments/img/07-run-to-run-variance.png) |
+| SLO-based thresholds | [08](experiments/08-slo-thresholds.md) | The error limit caught every bad run; latency limits alone would have passed most | table only |
+
+**Predictions that failed** are often the better story:
+- **01:** the slowdown meant to collapse the shop didn't.
+- **05:** warm-up hit the median rather than the p95.
+- **06:** k6 was wrong from the start, not from a limit onwards.
+- **07:** most of the noise came from the lab's own monitoring.
+
+## Part 3: Diagnosing (Phase 5)
+
+Not started.

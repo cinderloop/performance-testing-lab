@@ -254,16 +254,44 @@ def test_soak_trend() -> None:
     assert criteria.soak_trend(rs, short) == {"applicable": False}
 
 
-# --- keep Python criteria in sync with the k6 thresholds -----------------------------------------
+# --- thresholds (ADR 0013) -----------------------------------------------------------------------
 
 
-def test_thresholds_match_k6() -> None:
+def k6_p95_limits() -> dict[str, float]:
     ts = (ROOT / "k6/lib/thresholds.ts").read_text()
-    assert f'http_req_failed: ["rate<{criteria.ERROR_RATE_LIMIT}"]' in ts
-    found = dict(
-        re.findall(r"endpoint_group:(\w+),expected_response:true}\": \[\"p\(95\)<(\d+)\"\]", ts)
+    found = re.findall(
+        r"(?:endpoint_group|name):(\w+),expected_response:true}\": \[\"p\(95\)<(\d+)\"\]", ts
     )
-    assert {k: float(v) for k, v in found.items()} == criteria.GROUP_P95_LIMIT_MS
+    return {k: float(v) for k, v in found}
+
+
+def test_every_slo_has_a_tighter_warning_limit() -> None:
+    slo = k6_p95_limits()
+    assert slo == {"page": 300, "api": 200, "flags": 100, "api_checkout": 1000}
+    assert slo.keys() == criteria.WARN_P95_MS.keys()
+    assert all(criteria.WARN_P95_MS[k] < v for k, v in slo.items())
+
+
+def test_thresholds_doc_matches_the_code() -> None:
+    doc = (ROOT / "docs/thresholds.md").read_text()
+    names = {"page": "Pages", "api": "API calls", "flags": "Feature flags",
+             "api_checkout": "Checkout"}  # fmt: skip
+    for key, label in names.items():
+        assert (
+            f"| {label} | {k6_p95_limits()[key]:g} ms | {criteria.WARN_P95_MS[key]:g} ms |" in doc
+        )
+
+
+def test_slower_than_usual() -> None:
+    def stats(p95: float) -> dict[str, dict[str, float]]:
+        return {"success_ms": {"p95": p95}}
+
+    report = {
+        "by_group": {"api": stats(9.31), "page": stats(3.9), "flags": {"success_ms": {"count": 0}}},
+        "by_endpoint": {"api_checkout": stats(20.0)},
+    }
+    warned = criteria.slower_than_usual(report)
+    assert [w["name"] for w in warned] == ["api", "api_checkout"]  # page is at its limit, not over
 
 
 # --- compact format ------------------------------------------------------------------------

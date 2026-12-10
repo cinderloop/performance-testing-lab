@@ -1,13 +1,13 @@
 /**
- * LOAD: does the system meet the provisional thresholds at normal load?
+ * LOAD: does the system meet the SLO thresholds at normal load?
  *
  * Load: open model (ramping-arrival-rate), 2 min ramp to LOAD_PER_MIN, then 10 min steady.
- * Pass: provisional thresholds (error rate, checks, success p95 per endpoint group).
+ * Pass: SLO thresholds (error rate, checks, success p95 per endpoint group).
  */
 
 import { labOptions } from "../lib/options.ts";
 import { plan, stages, vusFor, peakPerMin } from "../lib/phases.ts";
-import { PROVISIONAL_THRESHOLDS } from "../lib/thresholds.ts";
+import { SLO_THRESHOLDS } from "../lib/thresholds.ts";
 import {
   config,
   handleSummaryWithPlan,
@@ -34,7 +34,7 @@ export const options = labOptions(config, {
       gracefulStop: "30s",
     },
   },
-  thresholds: { ...PROVISIONAL_THRESHOLDS },
+  thresholds: { ...SLO_THRESHOLDS },
 });
 
 export const setup = setupClock;

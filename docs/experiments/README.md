@@ -11,7 +11,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 05 | [Warm-up](05-warm-up.md) | 4.5 | done: **150 s** excluded |
 | 06 | [Load generator saturation](06-load-generator-saturation.md) | 4.6 | done: a CPU-starved k6 gave wrong latencies and broke the shop |
 | 07 | [Run-to-run variance](07-run-to-run-variance.md) | 4.7 | done: 7.7% slowdown detected, barely; monitoring caused most of the noise |
-| 08 | SLO-based thresholds | 4.8 | not started |
+| 08 | [SLO-based thresholds](08-slo-thresholds.md) | 4.8 | done: SLOs fail a run, baseline limits warn |
 
 ## Rules every experiment follows
 

@@ -4,7 +4,7 @@ docs/experiments/01-open-vs-closed.md and 02-coordinated-omission.md use the sam
 
 uv run python -m analysis.experiments.e01_open_vs_closed
 
-astronomy-db restarts come from the lab's Prometheus (127.0.0.1:9090, 1-minute scrapes) while it
+astronomy-db restarts come from the lab's Prometheus (127.0.0.1:9090, 1-minute steps) while it
 still holds the runs' time range; otherwise they're read back from the data file written earlier.
 """
 
@@ -146,7 +146,7 @@ def stall_outcomes(run: Run) -> dict[str, Any]:
 
 
 def restarts(run: Run, cached: dict[str, Any]) -> dict[str, Any] | None:
-    """astronomy-db restarts during the run, per minute since t0 (Prometheus, 1-minute scrapes)."""
+    """astronomy-db restarts during the run, per minute since t0 (Prometheus, 1-minute steps)."""
     q = urllib.parse.urlencode(
         {
             "query": 'max(container_restarts_total{container_name="astronomy-db"})',
