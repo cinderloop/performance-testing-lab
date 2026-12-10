@@ -65,4 +65,4 @@ The lab now gives it **512M**. Prometheus sets its own `GOMEMLIMIT` to 90% of th
 
 - Rejected: restarting Prometheus in the reset protocol. It would replay its write-ahead log just before every run, and a 200M limit could still fill up during a soak.
 - **Comparability:** runs up to and including experiment 07 used 200M. Under that limit Prometheus normally used under 0.03 cores, so undisturbed runs should compare directly with later ones. The disturbed ones are listed in experiments 01 and 07.
-- **Not yet shown:** that 512M prevents it. Experiment 06's batch will be checked for it.
+- **Checked in [experiment 06](../experiments/06-load-generator-saturation.md#8-deviations):** Prometheus stayed at about 0.007 cores through six runs, with a heap that ended above the old limit.

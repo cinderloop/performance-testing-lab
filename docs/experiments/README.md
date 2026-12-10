@@ -9,7 +9,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 03 | [Percentile pitfalls](03-percentile-pitfalls.md) | 4.3 | done |
 | 04 | [Little's Law](04-littles-law.md) | 4.4 | done |
 | 05 | [Warm-up](05-warm-up.md) | 4.5 | done: **150 s** excluded |
-| 06 | [Load generator saturation](06-load-generator-saturation.md) | 4.6 | pre-registered |
+| 06 | [Load generator saturation](06-load-generator-saturation.md) | 4.6 | done: a CPU-starved k6 gave wrong latencies and broke the shop |
 | 07 | [Run-to-run variance](07-run-to-run-variance.md) | 4.7 | done: 7.7% slowdown detected, barely; monitoring caused most of the noise |
 | 08 | SLO-based thresholds | 4.8 | not started |
 
