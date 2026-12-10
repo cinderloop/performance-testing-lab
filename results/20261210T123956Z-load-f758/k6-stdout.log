@@ -1,0 +1,9 @@
+run 20261210T123956Z-load-f758: 735.5 s
+  requests                   208496 (283.5/s)
+  failed requests            0 (0.00%)
+  duration, successes        n=208496  med=1.5  p95=7.2  p99=33.6  max=204.3 ms
+  duration, failures         n=0
+  checks passed              385939/385939
+  iterations                 13046, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
