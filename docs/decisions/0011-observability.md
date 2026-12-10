@@ -56,3 +56,13 @@ The profiler runs privileged with the host PID namespace and costs about 0.02 co
 - A run can be watched live, and afterwards inspected by run ID, with its phases marked on every dashboard.
 - Correlation from a request to its trace works for short runs and the last minutes of long ones; mid-run events must be looked at live.
 - Two upstream settings were changed for this phase: Grafana's memory limit and `GOMEMLIMIT` (see [environment](../environment.md#resource-limits)), and two `docker_stats` metrics enabled (restarts, CPU throttling). Neither is in the request path under test.
+
+## Amendment, 2026-12-11: Prometheus gets 512 MB
+
+Upstream's 200M wasn't enough for a long batch. In [experiment 07](../experiments/07-run-to-run-variance.md#5-analysis), Prometheus reached the limit after two hours of runs, and its garbage collector used 0.6–0.9 cores through the last two runs while the shop got slower. The reset protocol doesn't restart Prometheus, so its memory carries over from run to run.
+
+The lab now gives it **512M**. Prometheus sets its own `GOMEMLIMIT` to 90% of that.
+
+- Rejected: restarting Prometheus in the reset protocol. It would replay its write-ahead log just before every run, and a 200M limit could still fill up during a soak.
+- **Comparability:** runs up to and including experiment 07 used 200M. Under that limit Prometheus normally used under 0.03 cores, so undisturbed runs should compare directly with later ones. The disturbed ones are listed in experiments 01 and 07.
+- **Not yet shown:** that 512M prevents it. Experiment 06's batch will be checked for it.

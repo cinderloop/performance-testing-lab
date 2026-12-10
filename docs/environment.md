@@ -53,6 +53,7 @@ Upstream's memory limits are kept, except for these:
 | opensearch | 1024M | 1536M | 99% of its limit at idle (spike §3) |
 | kafka | 620M | 800M | 93% of its limit at idle |
 | grafana | 175M | **512M, `GOMEMLIMIT=448MiB`** | 92% of its limit at idle; rendering a lab dashboard restarted it 7 times in 15 min (Phase 3). Not in the request path |
+| prometheus | 200M | **512M** (from 2026-12-11) | Reached its limit after two hours of runs and spent most of a core on garbage collection ([experiment 07](experiments/07-run-to-run-variance.md#5-analysis)). Not in the request path, but it shares the Docker VM's CPUs |
 
 No service has a CPU limit (upstream sets none), so any container can use all 16 vCPUs. Experiments that need saturation add CPU limits explicitly and record them. The manifest's `resource_limits` lists every service's effective limits.
 

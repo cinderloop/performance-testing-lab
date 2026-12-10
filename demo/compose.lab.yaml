@@ -149,3 +149,10 @@ services:
   prometheus:
     ports: !override
       - "127.0.0.1:9090:9090"
+    # Upstream's 200M filled up after two hours of runs, and the garbage collector then used most
+    # of a core while load was running (experiment 07, ADR 0011 amendment). Prometheus derives its
+    # own GOMEMLIMIT (90%) from this limit.
+    deploy:
+      resources:
+        limits:
+          memory: 512M

@@ -90,7 +90,7 @@ In B, product-catalog was throttled in 10–11% of CFS periods in every run, as 
 - Prometheus's CPU use rose at the same time: under 0.03 cores on average in runs 1–8, then 0.61 in run 9 and 0.89 in run 10.
 - Straight after the batch, with no load running, it was still using about one core. It had reached its 200 MiB memory limit: a Go heap of about 171 MB against a 189 MB `GOMEMLIMIT`, so the garbage collector was running almost continuously.
 - The reset protocol doesn't restart Prometheus, so its memory use builds up from run to run.
-- The timing is strong evidence, not proof: nobody has repeated the runs with the limit raised.
+- The timing is strong evidence, not proof: nobody has repeated the runs with the limit raised. From 2026-12-11 the lab gives Prometheus 512 MB ([ADR 0011 amendment](../decisions/0011-observability.md#amendment-2026-12-11-prometheus-gets-512-mb)).
 
 Without the last pair (exploratory, 4 runs against 4):
 
