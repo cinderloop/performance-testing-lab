@@ -3,7 +3,7 @@
 uv run python -m analysis.experiments.e07_variance
 
 Prometheus's own CPU use and product-catalog's throttling come from the lab's Prometheus
-(127.0.0.1:9090, 1-minute scrapes) while it still holds the runs' time range; otherwise they're
+(127.0.0.1:9090, 10 s samples) while it still holds the runs' time range; otherwise they're
 read back from the data file written earlier.
 """
 

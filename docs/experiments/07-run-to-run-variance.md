@@ -125,7 +125,7 @@ Without the last pair (exploratory, 4 runs against 4):
 - **Two of the ten runs were disturbed** by the monitoring. The 8-run figures are exploratory: those runs were dropped after seeing the data.
 - A CV from five runs is imprecise, and the MDD inherits that. It also uses the normal approximation, which is about 20% optimistic at n = 5.
 - The percentile bootstrap with five runs per group tends to be too narrow.
-- Server-side figures come from 1-minute scrapes by the same Prometheus that was misbehaving.
+- Server-side figures (10 s samples) come from the same Prometheus that was misbehaving.
 - One load level, one kind of change, one laptop.
 
 ## 7. Reproduce it yourself (lab)
