@@ -1,0 +1,9 @@
+run 20261210T200807Z-k6-saturation-c2de: 736.2 s
+  requests                   307293 (417.4/s)
+  failed requests            298 (0.10%)
+  duration, successes        n=306995  med=1.8  p95=9.9  p99=63.6  max=1028.0 ms
+  duration, failures         n=298  med=15.7  p95=185.9  p99=512.6  max=554.1 ms
+  checks passed              568108/568702
+  iterations                 19281, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
