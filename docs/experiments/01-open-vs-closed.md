@@ -96,7 +96,7 @@ Mean of 5 runs per model. CI: 95% bootstrap interval of the open − closed diff
 
 - **Steady phase:** session start rate 1,186/min in every open run, 1,172–1,211/min in the closed runs; catalogue API success p95 2.8–4.5 ms.
 - **Slowdown:** catalogue API success p95 rose to 6–78 ms (2–22× steady), with **no failures in either model** apart from 0.2% in two open runs.
-- **astronomy-db** restarted in every run, always in the minute after the stall began (first seen at the 300 s scrape). The only later restarts were in open run `0130`, at 660–780 s, while the limit was still on (1.3% errors there).
+- **astronomy-db** restarted in every run, always in the minute after the stall began (first seen at the 300 s scrape). Three open runs had later ones too: `3c6d` and `e51e` one each (first seen at the 420 s scrape), and `0130` five at 660–780 s, while the limit was still on (1.3% errors there).
 - **No sessions dropped** in any run.
 
 ## 5. Analysis
@@ -106,10 +106,10 @@ Mean of 5 runs per model. CI: 95% bootstrap interval of the open − closed diff
 - A VU spends 1–5 s in think time between requests (experiment 04: 99% of its time at L), so tens of milliseconds more per request barely changes how often a closed-model VU sends one.
 - **H1 not confirmed:** the closed model's session start rate fell 1.3% (predicted at least 10%). The open model held at 1.000 as predicted. The request-rate gap (1.1 points) is statistically clear, and in the predicted direction, but small.
 - **H2 not confirmed:** the open model's error rate in the slowdown was 0.08%, not above 10%. The closed model's was 0%, and its catalogue p95 rose 16×, which matches the "reports a slowdown but no collapse" half of H2.
-- **H3 not confirmed:** active VUs stayed at about 138 in the open model as well. Little's Law says they rise only when the time per session rises, and 50 ms more per request on a 50 s session is about 1%.
+- **H3 not confirmed:** active VUs stayed at about 138 in the open model as well. Little's Law says they rise only when the time per session rises. A session lasts about 7 s (138 VUs ÷ 19.8 sessions/s), nearly all of it think time, and the slower requests didn't lengthen it measurably.
 - **Why there was no collapse is unexplained.** Calibration run 2 went from no limit straight to 0.24 cores at 150 s and failed 43% of requests within 30–60 s. Here the same limit, applied at 390 s, didn't.
 
-  The one systematic difference is that these runs had the stall first, and astronomy-db had already restarted 1–11 times by 390 s. A freshly restarted database may have had more memory headroom, but that's a guess, not tested here. Either way, calibration from a single run wasn't enough to place the "cliff".
+  The one systematic difference is that these runs had the stall first, and astronomy-db had already restarted 1–6 times by 390 s. A freshly restarted database may have had more memory headroom, but that's a guess, not tested here. Either way, calibration from a single run wasn't enough to place the "cliff".
 
 **The comparison the experiment exists for still came out clearly, from the stall rather than the slowdown.**
 - During and after the 30 s stall, the open model kept sending users into the broken shop. Its error rate in the two minutes after the stall was 4.5%, against 0.25% for the closed model.
@@ -132,6 +132,7 @@ Mean of 5 runs per model. CI: 95% bootstrap interval of the open − closed diff
 - The CPU limit stayed on from 570 s to the end of each run ([Deviations](#8-deviations)). Whole-run figures include 6 minutes under the limit instead of 3; the 150–570 s figures, which don't, lead to the same conclusions.
 - astronomy-db restarts are counted from Prometheus's 1-minute scrapes, so "first seen at 300 s" means "between 240 and 300 s".
 - One shop, one load level, one kind of slowdown (CPU on one service). The closed model used 138 VUs, the concurrency measured at L, so both models started from the same load.
+- **The monitoring may have disturbed the last runs** (found 2026-12-10, while analysing [experiment 07](07-run-to-run-variance.md)). In the last four runs (`e19a`, `2404`, `1642`, `b47d`: two per model) the conditions snapshots show the Docker VM using 1.5–2.7 cores, before and after the load, against 0.4–0.8 in the earlier ones; `f3f4`, the run before them, shows it only at the end. Experiment 07 traced the same pattern to Prometheus reaching its memory limit. Prometheus no longer holds this batch's data, so here that's likely but not confirmed. Both models were affected about equally.
 - Five runs per model; the permutation test can't go below p = 0.008.
 
 ## 7. Reproduce it yourself (lab)
@@ -171,4 +172,5 @@ With the fixed runner (ADR 0012 amendment) the limit is really removed at 570 s,
   - **Decision** (with the user, before writing these results): keep the runs. `slowdown` and everything before it ran as planned. 570–750 s is reported as "limit still on", and whole-run figures are also given to 570 s.
   - The runner is fixed: 0 is sent as Docker's CPU count, and every intervention is checked with `docker inspect` ([ADR 0012 amendment](../decisions/0012-overlays-and-interventions.md#amendment-2026-12-03---cpus-0-doesnt-remove-a-limit)).
 - **The same bug affected the two calibration runs.** Their final `cpus 0` clean-up didn't remove the limit either. That's why "the restart loop outlasted the CPU limit" in section 2 is wrong: the limit never ended. The calibration's 0.24-core figures themselves are unaffected.
+- **Corrections, 2026-12-10:** section 5 gave a session length of 50 s (it's about 7 s) and 1–11 database restarts by 390 s (it was 1–6), and section 4 missed two later restarts. No measured figure or conclusion changed.
 - **Measures added after seeing the results, labelled exploratory:** astronomy-db restarts per run, and the error rate in `recovery_1`. Both are in the method's per-phase list, but no hypothesis was registered on them.

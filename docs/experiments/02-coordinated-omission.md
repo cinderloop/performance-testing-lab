@@ -91,6 +91,7 @@ The closed test didn't measure better. It measured less, because its virtual use
 - **H2's statistic was saturated** by the 10 s timeout. With a longer timeout, or a shorter stall, the p99s would differ. The registered test couldn't show it.
 - **One stall length (30 s) on one service.** A stall shorter than the think time (1–5 s) would hit few closed-model VUs at all, and the omission would be even more complete.
 - **The stall comes after warm-up but on a reset system.** astronomy-db restarted in the minute after every stall, more often under the open model (see [experiment 01](01-open-vs-closed.md#5-analysis)). Some of the open model's extra failures after 270 s are that knock-on effect, not the stall itself. The stall-window figures (240–270 s) don't include it.
+- **The monitoring may have disturbed the last four runs** (two per model), as [experiment 01](01-open-vs-closed.md#6-limitations) explains.
 - **Five runs per model,** so p can't go below 0.008.
 
 ## 7. Reproduce it yourself (lab)
