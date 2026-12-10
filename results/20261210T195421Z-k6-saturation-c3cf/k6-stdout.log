@@ -1,0 +1,12 @@
+time="2026-12-10T20:07:18Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=2ZYFJ3GM2N&sessionId=f4b842bf-8b11-4181-b247-01f361112977&currencyCode=USD\": request timeout"
+time="2026-12-10T20:07:19Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=6E92ZMYYFZ&sessionId=4453e05d-e281-4f31-8ab0-5e9e7ce55b2e&currencyCode=\": request timeout"
+time="2026-12-10T20:07:19Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=2ZYFJ3GM2N&sessionId=b2660e87-406d-4135-a982-38628c6de5bd&currencyCode=\": request timeout"
+run 20261210T195421Z-k6-saturation-c3cf: 734.8 s
+  requests                   305832 (416.2/s)
+  failed requests            11441 (3.74%)
+  duration, successes        n=294391  med=6.2  p95=297.7  p99=406.1  max=7699.1 ms
+  duration, failures         n=11441  med=195.0  p95=924.8  p99=1190.5  max=10200.4 ms
+  checks passed              543278/566073
+  iterations                 19281, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
