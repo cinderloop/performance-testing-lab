@@ -1,0 +1,52 @@
+time="2026-12-10T19:39:39Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=2ZYFJ3GM2N&sessionId=4b699eab-480e-4043-ae9a-f88e18db3387&currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products/0PUK6V6EV0?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products/0PUK6V6EV0?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products/1YMWWN1N4O?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Post \"http://frontend-proxy:8080/api/checkout?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=1YMWWN1N4O&sessionId=670a736d-8123-474f-822b-ed1b49a74cb6&currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=66VCHSJNUP&sessionId=921985d4-0cce-484f-9e94-bc30f565d040&currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=L9ECAV7KIM&sessionId=5fdfeff8-39ca-471f-a758-31136b5f51c4&currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=2ZYFJ3GM2N&sessionId=69b3369a-a2cd-406f-a5de-eed0ea0cf872&currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:39:46Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products/6E92ZMYYFZ?currencyCode=\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products/2ZYFJ3GM2N?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=LS4PSXUNUM&sessionId=b30c5901-b24d-4f15-97c8-477165f4e577&currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=OLJCESPC7Z&sessionId=6dc4edfa-080a-4790-adad-892249ac93ab&currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=66VCHSJNUP&sessionId=6d643f93-d9d1-4be2-b4f6-8ebb90738a73&currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=2ZYFJ3GM2N&sessionId=bbc9bbd8-906e-45dc-8e84-adcdeda3cadc&currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=HQTGWGPNH4&sessionId=a97b0b87-4904-4953-a303-e212f178d150&currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/recommendations?productIds=L9ECAV7KIM&sessionId=a03acea2-c813-4aa6-8391-82b68d8b7917&currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products?currencyCode=USD\": request timeout"
+time="2026-12-10T19:40:06Z" level=warning msg="Request Failed" error="Get \"http://frontend-proxy:8080/api/products/66VCHSJNUP?currencyCode=USD\": request timeout"
+run 20261210T192649Z-k6-saturation-267b: 735.7 s
+  requests                   302519 (411.2/s)
+  failed requests            18236 (6.03%)
+  duration, successes        n=284283  med=5.6  p95=204.4  p99=394.3  max=4596.9 ms
+  duration, failures         n=18236  med=102.7  p95=418.6  p99=865.3  max=10003.4 ms
+  checks passed              523602/559931
+  iterations                 19277, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
