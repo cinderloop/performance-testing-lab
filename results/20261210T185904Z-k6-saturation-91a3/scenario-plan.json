@@ -1,0 +1,27 @@
+{
+  "plan": {
+    "scenario": "k6-saturation",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "ramp_up",
+        "durationS": 120,
+        "targetPerMin": 742,
+        "startS": 0,
+        "endS": 120,
+        "startPerMin": 0
+      },
+      {
+        "name": "ramp",
+        "durationS": 600,
+        "targetPerMin": 2966,
+        "startS": 120,
+        "endS": 720,
+        "startPerMin": 742
+      }
+    ],
+    "totalS": 720
+  },
+  "t0Ms": 1796929214577
+}
