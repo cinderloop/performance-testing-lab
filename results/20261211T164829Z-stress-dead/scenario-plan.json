@@ -1,0 +1,107 @@
+{
+  "plan": {
+    "scenario": "stress",
+    "executor": "ramping-arrival-rate",
+    "rateUnit": "sessions_per_minute",
+    "phases": [
+      {
+        "name": "ramp_up",
+        "durationS": 60,
+        "targetPerMin": 1186,
+        "startS": 0,
+        "endS": 60,
+        "startPerMin": 0
+      },
+      {
+        "name": "baseline",
+        "durationS": 240,
+        "targetPerMin": 1186,
+        "startS": 60,
+        "endS": 300,
+        "startPerMin": 1186
+      },
+      {
+        "name": "to_0.75B",
+        "durationS": 30,
+        "targetPerMin": 2225,
+        "startS": 300,
+        "endS": 330,
+        "startPerMin": 1186
+      },
+      {
+        "name": "at_0.75B",
+        "durationS": 180,
+        "targetPerMin": 2225,
+        "startS": 330,
+        "endS": 510,
+        "startPerMin": 2225
+      },
+      {
+        "name": "to_1.0B",
+        "durationS": 30,
+        "targetPerMin": 2966,
+        "startS": 510,
+        "endS": 540,
+        "startPerMin": 2225
+      },
+      {
+        "name": "at_1.0B",
+        "durationS": 180,
+        "targetPerMin": 2966,
+        "startS": 540,
+        "endS": 720,
+        "startPerMin": 2966
+      },
+      {
+        "name": "to_1.25B",
+        "durationS": 30,
+        "targetPerMin": 3708,
+        "startS": 720,
+        "endS": 750,
+        "startPerMin": 2966
+      },
+      {
+        "name": "at_1.25B",
+        "durationS": 180,
+        "targetPerMin": 3708,
+        "startS": 750,
+        "endS": 930,
+        "startPerMin": 3708
+      },
+      {
+        "name": "to_1.5B",
+        "durationS": 30,
+        "targetPerMin": 4449,
+        "startS": 930,
+        "endS": 960,
+        "startPerMin": 3708
+      },
+      {
+        "name": "at_1.5B",
+        "durationS": 180,
+        "targetPerMin": 4449,
+        "startS": 960,
+        "endS": 1140,
+        "startPerMin": 4449
+      },
+      {
+        "name": "drop",
+        "durationS": 10,
+        "targetPerMin": 1186,
+        "startS": 1140,
+        "endS": 1150,
+        "startPerMin": 4449
+      },
+      {
+        "name": "recovery",
+        "durationS": 360,
+        "targetPerMin": 1186,
+        "startS": 1150,
+        "endS": 1510,
+        "startPerMin": 1186
+      }
+    ],
+    "totalS": 1510
+  },
+  "t0Ms": 1797007778007
+}
