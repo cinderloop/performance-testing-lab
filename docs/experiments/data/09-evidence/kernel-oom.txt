@@ -1,0 +1,8 @@
+[Fri Dec 11 18:03:12 2026] postgres invoked oom-killer: gfp_mask=0x100cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+[Fri Dec 11 18:03:12 2026] Memory cgroup out of memory: Killed process 2837 (postgres) total-vm:228568kB, anon-rss:188kB, file-rss:15176kB, shmem-rss:0kB, UID:999 pgtables:172kB oom_score_adj:0
+[Fri Dec 11 18:03:12 2026] postgres invoked oom-killer: gfp_mask=0x100cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+[Fri Dec 11 18:03:12 2026] Memory cgroup out of memory: Killed process 3774 (postgres) total-vm:228568kB, anon-rss:344kB, file-rss:6984kB, shmem-rss:0kB, UID:999 pgtables:124kB oom_score_adj:0
+[Fri Dec 11 18:03:12 2026] postgres invoked oom-killer: gfp_mask=0x100cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+[Fri Dec 11 18:03:12 2026] Memory cgroup out of memory: Killed process 3778 (postgres) total-vm:228568kB, anon-rss:444kB, file-rss:6996kB, shmem-rss:0kB, UID:999 pgtables:124kB oom_score_adj:0
+[Fri Dec 11 18:28:19 2026] wrk:worker_10 invoked oom-killer: gfp_mask=0x100cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0
+[Fri Dec 11 18:28:19 2026] Memory cgroup out of memory: Killed process 64048 (envoy) total-vm:3557832kB, anon-rss:69900kB, file-rss:32492kB, shmem-rss:0kB, UID:101 pgtables:680kB oom_score_adj:0

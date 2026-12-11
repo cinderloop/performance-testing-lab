@@ -23,4 +23,8 @@ Which experiment backs each article topic: the headline result, the chart and th
 
 ## Part 3: Diagnosing (Phase 5)
 
-Not started.
+In progress.
+
+| Topic | Experiment | Headline | Chart |
+|---|---|---|---|
+| Finding a bottleneck | [09](experiments/09-bottleneck-hunt.md), [report](reports/baseline-bottleneck.md) | Raising one memory limit took database restarts from 35 and 38 to none, and exposed the next bottleneck | [chart](experiments/img/09-bottleneck-hunt.png) |

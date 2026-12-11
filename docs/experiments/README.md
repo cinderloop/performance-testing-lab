@@ -12,7 +12,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 06 | [Load generator saturation](06-load-generator-saturation.md) | 4.6 | done: a CPU-starved k6 gave wrong latencies and broke the shop |
 | 07 | [Run-to-run variance](07-run-to-run-variance.md) | 4.7 | done: 7.7% slowdown detected, barely; monitoring caused most of the noise |
 | 08 | [SLO-based thresholds](08-slo-thresholds.md) | 4.8 | done: SLOs fail a run, baseline limits warn |
-| 09 | [Bottleneck hunt](09-bottleneck-hunt.md) | 5.1 | pre-registered |
+| 09 | [Bottleneck hunt](09-bottleneck-hunt.md) | 5.1 | done: the database's memory limit breaks first |
 
 ## Rules every experiment follows
 

@@ -1,0 +1,138 @@
+{
+ "20261211T164829Z-stress-dead": {
+  "in recovery mode": {
+   "lines": 234,
+   "first_s": 516.7,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "database system is starting up": {
+   "lines": 290,
+   "first_s": 561.9,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "connection refused": {
+   "lines": 1224,
+   "first_s": 557.9,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "too many clients already": {
+   "lines": 1,
+   "first_s": 776.9,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "remaining connection slots": {
+   "lines": 1,
+   "first_s": 987.6,
+   "services": [
+    "recommendation"
+   ]
+  }
+ },
+ "20261211T171553Z-stress-3296": {
+  "in recovery mode": {
+   "lines": 0,
+   "first_s": null,
+   "services": []
+  },
+  "database system is starting up": {
+   "lines": 0,
+   "first_s": null,
+   "services": []
+  },
+  "connection refused": {
+   "lines": 0,
+   "first_s": null,
+   "services": []
+  },
+  "too many clients already": {
+   "lines": 62,
+   "first_s": 856.3,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "remaining connection slots": {
+   "lines": 84,
+   "first_s": 856.3,
+   "services": [
+    "recommendation"
+   ]
+  }
+ },
+ "20261211T174318Z-stress-01c1": {
+  "in recovery mode": {
+   "lines": 339,
+   "first_s": 669.6,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "database system is starting up": {
+   "lines": 368,
+   "first_s": 764.1,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "connection refused": {
+   "lines": 1174,
+   "first_s": 764.1,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "too many clients already": {
+   "lines": 2,
+   "first_s": 786.1,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "remaining connection slots": {
+   "lines": 3,
+   "first_s": 776.5,
+   "services": [
+    "recommendation"
+   ]
+  }
+ },
+ "20261211T181046Z-stress-f4b4": {
+  "in recovery mode": {
+   "lines": 0,
+   "first_s": null,
+   "services": []
+  },
+  "database system is starting up": {
+   "lines": 0,
+   "first_s": null,
+   "services": []
+  },
+  "connection refused": {
+   "lines": 0,
+   "first_s": null,
+   "services": []
+  },
+  "too many clients already": {
+   "lines": 47,
+   "first_s": 836.2,
+   "services": [
+    "recommendation"
+   ]
+  },
+  "remaining connection slots": {
+   "lines": 68,
+   "first_s": 860.7,
+   "services": [
+    "recommendation"
+   ]
+  }
+ }
+}
