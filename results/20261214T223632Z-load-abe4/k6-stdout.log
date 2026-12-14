@@ -1,0 +1,9 @@
+run 20261214T223632Z-load-abe4: 734.8 s
+  requests                   208123 (283.2/s)
+  failed requests            0 (0.00%)
+  duration, successes        n=208123  med=1.5  p95=7.0  p99=18.5  max=159.0 ms
+  duration, failures         n=0
+  checks passed              385186/385186
+  iterations                 13045, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
