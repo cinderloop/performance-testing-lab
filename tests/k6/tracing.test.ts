@@ -18,6 +18,26 @@ describe("newTraceContext", () => {
     assert.equal(ids.size, 1000);
   });
 
+  it("samples every request by default and none at ratio 0", () => {
+    for (let i = 0; i < 200; i++) {
+      assert.match(newTraceContext(hex).header, /-01$/);
+      const off = newTraceContext(hex, 0);
+      assert.equal(off.sampled, false);
+      assert.match(off.header, /-00$/);
+    }
+  });
+
+  it("decides from the trace id at ratios in between", () => {
+    const fixed = (first: string) => (n: number) =>
+      n === 16 ? first + "1".repeat(24) : "ab".repeat(n);
+    assert.equal(newTraceContext(fixed("19999999"), 0.1).sampled, true); // just under 0.1
+    assert.equal(newTraceContext(fixed("1a000000"), 0.1).sampled, false);
+    assert.equal(newTraceContext(fixed("ffffffff"), 1).sampled, true);
+    const share = Array.from({ length: 20000 }, () => newTraceContext(hex, 0.1).sampled);
+    const p = share.filter(Boolean).length / share.length;
+    assert.ok(p > 0.09 && p < 0.11, String(p));
+  });
+
   it("refuses all-zero or malformed ids", () => {
     assert.throws(() => newTraceContext((n) => "00".repeat(n)), /all-zero/);
     assert.throws(() => newTraceContext((n) => "ZZ".repeat(n)), /invalid id/);

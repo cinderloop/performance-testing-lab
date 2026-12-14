@@ -13,6 +13,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 07 | [Run-to-run variance](07-run-to-run-variance.md) | 4.7 | done: 7.7% slowdown detected, barely; monitoring caused most of the noise |
 | 08 | [SLO-based thresholds](08-slo-thresholds.md) | 4.8 | done: SLOs fail a run, baseline limits warn |
 | 09 | [Bottleneck hunt](09-bottleneck-hunt.md) | 5.1 | done: the database's memory limit breaks first |
+| 10 | [Observer effect](10-observer-effect.md) | 5.2 | pre-registered |
 
 ## Rules every experiment follows
 

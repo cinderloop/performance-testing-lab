@@ -51,6 +51,7 @@ def test_script_env_defaults_and_overrides() -> None:
         "RUN_ID": "r1",
         "RESULTS_DIR": "/results",
         "TIMEOUT_MS": "2500",
+        "TRACE_SAMPLE_RATIO": "1",
     }
 
 

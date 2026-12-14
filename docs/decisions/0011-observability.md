@@ -66,3 +66,11 @@ The lab now gives it **512M**. Prometheus sets its own `GOMEMLIMIT` to 90% of th
 - Rejected: restarting Prometheus in the reset protocol. It would replay its write-ahead log just before every run, and a 200M limit could still fill up during a soak.
 - **Comparability:** runs up to and including experiment 07 used 200M. Under that limit Prometheus normally used under 0.03 cores, so undisturbed runs should compare directly with later ones. The disturbed ones are listed in experiments 01 and 07.
 - **Checked in [experiment 06](../experiments/06-load-generator-saturation.md#8-deviations):** Prometheus stayed at about 0.007 cores through six runs, with a heap that ended above the old limit.
+
+## Amendment, 2026-12-15: k6 can turn tracing down
+
+`TRACE_SAMPLE_RATIO` (0–1, default 1) sets the share of requests whose `traceparent` says "sampled". The decision comes from the trace ID, like OpenTelemetry's ratio sampler, and is recorded in the manifest with the rest of the script's environment. It exists for [experiment 10](../experiments/10-observer-effect.md).
+
+- **Why in k6:** the services sample parent-based, so they follow the header. No compose overlay is needed, and the shop runs unchanged.
+- **Not quite off:** `flagd` and `currency` record spans even under an unsampled parent. At ratio 0 about 23% of the usual spans remain, almost all from `flagd` (load-test span metrics, 2026-12-10).
+- **Lost at ratio 0:** span metrics for k6's traffic, so the RED panels built on them, and saved traces of slow and failed requests.

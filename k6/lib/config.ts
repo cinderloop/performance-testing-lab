@@ -20,6 +20,8 @@ export interface LabConfig {
   /** Directory where handleSummary writes (inside the k6 container: /results). */
   resultsDir: string;
   timeoutMs: number;
+  /** Share of requests sent with a sampled trace (0–1). Default 1, every request (tracing.ts). */
+  traceSampleRatio: number;
 }
 
 export type Env = Readonly<Record<string, string | undefined>>;
@@ -35,6 +37,14 @@ function intInRange(name: string, raw: string, min: number, max: number): number
   return n;
 }
 
+function ratio(name: string, raw: string): number {
+  const n = Number(raw);
+  if (!/^(0|1|0?\.\d+|1\.0+)$/.test(raw) || n < 0 || n > 1) {
+    throw new Error(`${name} must be a number from 0 to 1, got ${JSON.stringify(raw)}`);
+  }
+  return n;
+}
+
 export function loadConfig(env: Env): LabConfig {
   const baseUrl = (env.BASE_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
   assertLocalTarget(baseUrl);
@@ -46,5 +56,9 @@ export function loadConfig(env: Env): LabConfig {
       env.TIMEOUT_MS === undefined
         ? DEFAULT_TIMEOUT_MS
         : intInRange("TIMEOUT_MS", env.TIMEOUT_MS, MIN_TIMEOUT_MS, MAX_TIMEOUT_MS),
+    traceSampleRatio:
+      env.TRACE_SAMPLE_RATIO === undefined
+        ? 1
+        : ratio("TRACE_SAMPLE_RATIO", env.TRACE_SAMPLE_RATIO),
   };
 }

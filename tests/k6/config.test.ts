@@ -10,6 +10,22 @@ describe("loadConfig", () => {
     assert.equal(c.baseUrl, DEFAULT_BASE_URL);
     assert.equal(c.timeoutMs, DEFAULT_TIMEOUT_MS);
     assert.equal(c.runId, "adhoc");
+    assert.equal(c.traceSampleRatio, 1);
+  });
+
+  it("validates TRACE_SAMPLE_RATIO", () => {
+    for (const [raw, want] of [
+      ["0", 0],
+      ["1", 1],
+      ["0.1", 0.1],
+      [".5", 0.5],
+      ["1.0", 1],
+    ] as const) {
+      assert.equal(loadConfig({ TRACE_SAMPLE_RATIO: raw }).traceSampleRatio, want, raw);
+    }
+    for (const bad of ["", "-0.1", "1.1", "2", "abc", "50%", "1e-1"]) {
+      assert.throws(() => loadConfig({ TRACE_SAMPLE_RATIO: bad }), /TRACE_SAMPLE_RATIO/, bad);
+    }
   });
 
   it("strips trailing slashes", () => {

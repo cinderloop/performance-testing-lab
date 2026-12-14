@@ -78,6 +78,7 @@ def script_env(run_id: str, extra: dict[str, str]) -> dict[str, str]:
         "RUN_ID": run_id,
         "RESULTS_DIR": "/results",
         "TIMEOUT_MS": str(DEFAULT_TIMEOUT_MS),
+        "TRACE_SAMPLE_RATIO": "1",
     }
     env.update(extra)
     return env

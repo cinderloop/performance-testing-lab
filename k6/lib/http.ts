@@ -51,8 +51,14 @@ export interface Client {
 }
 
 /** Send one request inside a fresh trace; `trace_id` is on every sample this request emits. */
-function traced(method: string, url: string, body: RequestBody | null, p: Params): Response {
-  const trace = newTraceContext(randomHex);
+function traced(
+  ratio: number,
+  method: string,
+  url: string,
+  body: RequestBody | null,
+  p: Params,
+): Response {
+  const trace = newTraceContext(randomHex, ratio);
   const metadata = exec.vu.metrics.metadata;
   metadata["trace_id"] = trace.traceId;
   try {
@@ -87,13 +93,14 @@ export function createClient(config: LabConfig): Client {
 
   return {
     get(path, spec) {
-      return traced("GET", url(path), null, params(spec));
+      return traced(config.traceSampleRatio, "GET", url(path), null, params(spec));
     },
     post(path, body, spec) {
-      return traced("POST", url(path), body, params(spec));
+      return traced(config.traceSampleRatio, "POST", url(path), body, params(spec));
     },
     postJson(path, payload, spec) {
       return traced(
+        config.traceSampleRatio,
         "POST",
         url(path),
         JSON.stringify(payload),
