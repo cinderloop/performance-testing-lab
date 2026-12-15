@@ -29,3 +29,4 @@ In progress.
 |---|---|---|---|
 | Finding a bottleneck | [09](experiments/09-bottleneck-hunt.md), [report](reports/baseline-bottleneck.md) | Raising one memory limit took database restarts from 35 and 38 to none, and exposed the next bottleneck | [chart](experiments/img/09-bottleneck-hunt.png) |
 | The observer effect | [10](experiments/10-observer-effect.md) | Turning tracing down cut the API p95 by 11.5% in all five pairs and saved a quarter of a core; the Python service, not the busiest one, paid most | [chart](experiments/img/10-observer-effect.png) |
+| Fault injection | [11](experiments/11-fault-injection.md) | The lab saw all five faults within about 20 s, but the SLO gate passed three of them (one with 25% of checkouts failing), and blame went to a caller or a bystander in two | [chart](experiments/img/11-fault-injection.png) |
