@@ -1,0 +1,9 @@
+run 20261215T165923Z-soak-9e80: 3734.6 s
+  requests                   1153359 (308.8/s)
+  failed requests            0 (0.00%)
+  duration, successes        n=1153359  med=1.5  p95=7.0  p99=21.0  max=182.6 ms
+  duration, failures         n=0
+  checks passed              2134650/2134650
+  iterations                 72345, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)

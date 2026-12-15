@@ -1,0 +1,15 @@
+{
+  "file": "k6-raw.json.gz",
+  "bytes": 198228598,
+  "sha256": "968b46a2b0b4fb8b2dd4f4bfbee3a04676ef6b01723378ca4bba57aeddbf267c",
+  "committed": false,
+  "where": "GitHub Release asset for the phase (see docs/scenarios.md); local copy kept",
+  "compact_file": "samples.csv.gz",
+  "compact_rows": 1225704,
+  "traces_file": "traces.csv.gz",
+  "trace_ids": {
+    "failed": 0,
+    "slow": 11538
+  },
+  "slow_percentile": 99.0
+}
