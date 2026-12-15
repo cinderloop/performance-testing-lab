@@ -1,0 +1,9 @@
+run 20261215T152353Z-load-74cd: 733.8 s
+  requests                   208474 (284.1/s)
+  failed requests            1 (0.00%)
+  duration, successes        n=208473  med=1.6  p95=7.3  p99=19.7  max=155.0 ms
+  duration, failures         n=1  med=0.9  p95=0.9  p99=0.9  max=0.9 ms
+  checks passed              385807/385809
+  iterations                 13045, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
