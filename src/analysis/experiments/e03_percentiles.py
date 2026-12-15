@@ -9,6 +9,7 @@ import json
 from collections import defaultdict
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.inference import cv, mean, mean_of_percentiles, pooled_percentile
 from analysis.raw import load
@@ -138,52 +139,63 @@ def main() -> None:
 
 
 def chart(result: dict[str, Any]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.4))
+    fig, (ax1, ax2) = charts.figure(2, row_height_in=3.3)
     eps = result["across_runs"]
     names = sorted(eps, key=lambda k: eps[k]["requests_per_run"])
     ns = [eps[k]["requests_per_run"] for k in names]
-    ax1.scatter(ns, [abs(eps[k]["p95"]["gap"]) * 100 for k in names], label="p95")
-    ax1.scatter(ns, [abs(eps[k]["p99"]["gap"]) * 100 for k in names], label="p99", marker="^")
+    for q, colour, marker in (("p95", charts.BLUE, "o"), ("p99", charts.ORANGE, "^")):
+        gaps = [abs(eps[k][q]["gap"]) * 100 for k in names]
+        ax1.scatter(ns, gaps, s=42, color=colour, marker=marker, label=q, zorder=3)
     for k, n in zip(names, ns, strict=True):
-        ax1.annotate(
-            k.replace("api_", ""),
-            (n, abs(eps[k]["p99"]["gap"]) * 100),
-            fontsize=7,
-            xytext=(3, 3),
-            textcoords="offset points",
-        )
-    ax1.set(
-        xscale="log",
-        title="Mean of 5 per-run percentiles vs pooled, per endpoint",
-        xlabel="requests per run (log)",
-        ylabel="|gap| (%)",
-    )
-    ax1.legend(fontsize=8)
+        gap = max(abs(eps[k]["p95"]["gap"]), abs(eps[k]["p99"]["gap"])) * 100
+        if gap >= 1.0:  # label only the endpoints with a visible gap
+            ax1.annotate(
+                k.replace("api_", ""),
+                (n, gap),
+                xytext=(5, 2),
+                textcoords="offset points",
+                fontsize=charts.SMALL,
+                color=charts.INK,
+            )
+    ax1.set(xscale="log", xlabel="requests per run (log)", ylabel="|gap| (%)")
+    ax1.set_title("Mean of 5 per-run percentiles vs pooled, per endpoint")
+    charts.grid(ax1)
+    ax1.legend(loc="upper right")
 
     sp = result["across_windows"]["spike"]
     xs = [i * 10 for i in range(len(sp["window_p95_ms"]))]
-    ax2.plot(xs, sp["window_p95_ms"], lw=1, color="0.3", label="p95 per 10 s window")
-    ax2.axhline(sp["pooled_p95_ms"], color="C3", label=f"pooled p95 = {sp['pooled_p95_ms']:.0f} ms")
-    ax2.axhline(
-        sp["mean_of_window_p95_ms"],
-        color="C0",
-        ls="--",
-        label=f"mean of window p95s = {sp['mean_of_window_p95_ms']:.0f} ms",
+    ax2.plot(xs, sp["window_p95_ms"], lw=1.5, color=charts.BLUE)
+    ax2.annotate(
+        "p95 of each 10 s window",
+        (xs[38], sp["window_p95_ms"][38]),
+        xytext=(8, -2),
+        textcoords="offset points",
+        fontsize=charts.SMALL,
+        color=charts.INK,
     )
-    ax2.set(
-        yscale="log",
-        title="Spike run: pooled p95 vs mean of 10 s-window p95s",
-        xlabel="seconds since start",
-        ylabel="success p95 (ms, log)",
-    )
-    ax2.legend(fontsize=8)
+    for value, style, text in (
+        (sp["pooled_p95_ms"], "-", f"pooled p95: {sp['pooled_p95_ms']:.0f} ms"),
+        (
+            sp["mean_of_window_p95_ms"],
+            "--",
+            f"mean of window p95s: {sp['mean_of_window_p95_ms']:.0f} ms",
+        ),
+    ):
+        ax2.axhline(value, color=charts.INK, lw=1.2, ls=style)
+        ax2.annotate(
+            text,
+            (xs[-1], value),
+            xytext=(0, 4),
+            textcoords="offset points",
+            ha="right",
+            fontsize=charts.SMALL,
+            color=charts.INK,
+        )
+    ax2.set(yscale="log", xlabel="seconds since k6 started", ylabel="success p95 (ms, log)")
+    ax2.set_title("Spike run: pooled p95 vs the mean of window p95s")
+    charts.grid(ax2)
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [*RUNS, SPIKE])
 
 
 if __name__ == "__main__":

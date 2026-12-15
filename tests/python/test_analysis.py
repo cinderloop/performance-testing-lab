@@ -378,3 +378,27 @@ def test_select_traces_keeps_failures_and_slow_successes_only() -> None:
         ("failed", "t-failed"),
     ]
     assert all(len(r) == len(TRACE_COLUMNS) for r in rows)
+
+
+def test_chart_save_writes_png_and_svg_with_a_caption(tmp_path: Path) -> None:
+    from analysis import charts  # noqa: PLC0415 (matplotlib only for this test)
+
+    fig, ax = charts.figure()
+    ax.plot([0, 1], [0, 1])
+    runs = ["20261214T220920Z-load-449f", "20261214T222257Z-load-bdf6"]
+    out = charts.save(fig, tmp_path / "c.png", runs)
+    assert [p.suffix for p in out] == [".png", ".svg"]
+    assert all(p.stat().st_size > 0 for p in out)
+    svg = (tmp_path / "c.svg").read_text()
+    assert "<svg" in svg
+
+
+def test_chart_caption_names_every_run_and_wraps() -> None:
+    from analysis import charts  # noqa: PLC0415
+
+    runs = [f"20261214T22{i:02d}20Z-load-{i:04x}" for i in range(10)]
+    text = charts.caption_text(runs)
+    assert text.startswith("Runs (10): ")
+    assert all(r in text.replace("\n", " ") for r in runs)
+    assert all(len(line) <= charts.CAPTION_CHARS for line in text.splitlines())
+    assert charts.caption_text(runs[:1]).startswith("Run: ")

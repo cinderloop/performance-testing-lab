@@ -34,6 +34,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.raw import Request, load
 from analysis.stats import percentile
@@ -388,49 +389,67 @@ def main() -> None:
 
 
 def chart(runs: list[dict[str, Any]]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    ink, muted, surface = "#0b0b0b", "#52514e", "#fcfcfb"
     style = {  # detector: colour, marker, legend, offset within the fault's row
-        "d2": ("#2a78d6", "o", "D2 k6 over time (names an endpoint)", 0.25),
-        "d3": ("#eb6834", "s", "D3 RED per service", 0.0),
-        "d4": ("#1f9e74", "D", "D4 USE per container", -0.25),
+        "d2": (charts.BLUE, "o", "D2 k6 over time (an endpoint)", 0.27),
+        "d3": (charts.ORANGE, "s", "D3 RED per service", 0.0),
+        "d4": (charts.GREEN, "D", "D4 USE per container", -0.27),
     }
     xmax = 60
-    fig, ax = plt.subplots(figsize=(11, 1.4 + 0.95 * len(runs)), facecolor=surface)
-    ax.set_facecolor(surface)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(colors=muted)
+    fig, ax = charts.figure(1, row_height_in=1.25 * len(runs))
     for y, r in enumerate(reversed(runs)):
-        ax.axhspan(y - 0.42, y + 0.42, color="0.96" if y % 2 else surface, lw=0, zorder=0)
+        if y % 2:
+            ax.axhspan(y - 0.45, y + 0.45, color=charts.BAND, lw=0, zorder=0)
         for d, (colour, marker, label, dy) in style.items():
             t = r[d]["time_to_detect_s"]
             if t is None:
-                ax.annotate("missed", (0, y + dy), va="center", fontsize=7, color=muted)
+                ax.annotate(
+                    "missed", (0, y + dy), va="center", fontsize=charts.SMALL, color=charts.MUTED
+                )
                 continue
-            ax.scatter(t, y + dy, s=55, color=colour, marker=marker, label=label, zorder=3,
-                       edgecolors=surface, linewidths=1.5)  # fmt: skip
-            ax.annotate(r[d]["first"], (t, y + dy), xytext=(7, 0), textcoords="offset points",
-                        va="center", fontsize=7, color=ink)  # fmt: skip
-        verdict = "SLO gate fails" if r["d1"]["detected"] else "SLO gate passes"
-        traces = "traces show it" if r["d5"]["detected"] else "traces show nothing"
-        ax.annotate(f"{verdict}\n{traces}", (xmax + 2, y), va="center", fontsize=8, color=ink)
-    ax.set_yticks(range(len(runs)), [f"{r['flag']}\n{r['variant']}" for r in reversed(runs)])
-    ax.set_xlim(-1, xmax + 16)
+            ax.scatter(
+                t,
+                y + dy,
+                s=50,
+                color=colour,
+                marker=marker,
+                label=label,
+                zorder=3,
+                edgecolors=charts.SURFACE,
+                linewidths=1.5,
+            )
+            ax.annotate(
+                r[d]["first"],
+                (t, y + dy),
+                xytext=(7, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=charts.SMALL,
+                color=charts.INK,
+            )
+    labels = []
+    for r in reversed(runs):
+        gate = "SLO gate fails" if r["d1"]["detected"] else "SLO gate passes"
+        traces = "traces show it" if r["d5"]["detected"] else "traces: nothing"
+        labels.append(f"{r['flag']} {r['variant']}\n{gate}\n{traces}")
+    ax.set_yticks(range(len(runs)), labels, fontsize=charts.SMALL)
+    ax.set_xlim(-1, xmax)
     ax.set_ylim(-0.5, len(runs) - 0.5)
     ax.set_xticks(range(0, xmax + 1, 10))
     ax.set_xlabel("seconds after the fault started")
-    ax.set_title("First detection by each detector, and what it pointed at", loc="left", color=ink)
+    ax.set_title("First detection by each detector, and what it named")
     handles, names = ax.get_legend_handles_labels()
     keep = dict(zip(names, handles, strict=True))
     order = [style[d][2] for d in style if style[d][2] in keep]
-    ax.legend([keep[n] for n in order], order, fontsize=8, frameon=False, loc="upper center",
-              bbox_to_anchor=(0.45, -0.12), ncol=3)  # fmt: skip
+    ax.legend(
+        [keep[n] for n in order], order, loc="upper center", bbox_to_anchor=(0.35, -0.1), ncols=2
+    )
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(
+        fig,
+        CHART,
+        [r["run"] for r in runs],
+        note="Server-side signals are 10 s samples: times are good to about 10 s.",
+    )
 
 
 if __name__ == "__main__":

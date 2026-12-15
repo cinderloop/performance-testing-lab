@@ -17,6 +17,7 @@ from collections.abc import Callable, Sequence
 from datetime import datetime
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.inference import mean
 from analysis.raw import Request, load
@@ -260,53 +261,51 @@ def main() -> None:
 
 
 def chart(runs: list[dict[str, Any]]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    blue, orange, muted = "#2a78d6", "#eb6834", "#52514e"
     xs = [i * STEP + STEP / 2 for i in range(END // STEP)]
-    fig, axes = plt.subplots(2, 2, figsize=(12, 7.6), sharex=True, facecolor="#fcfcfb")
-    for ax in axes.flat:
-        ax.set_facecolor("#fcfcfb")
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=muted)
-        ax.grid(axis="y", color="0.9")
-        ax.set_axisbelow(True)
-        ax.axvspan(0, WARMUP_S, color="0.94", lw=0)
+    fig, axes = charts.figure(4, row_height_in=2.3, sharex=True)
+    for ax in axes:
+        charts.grid(ax)
+        ax.axvspan(0, WARMUP_S, color=charts.BAND, lw=0)
 
-    def line(ax: Any, r: dict[str, Any], ys: Series, label: str, **kw: Any) -> None:
-        colour = orange if r["limited"] else blue
-        first = r["run"] in (LIMITED[0], CONTROL[0])
-        data = [math.nan if y is None else y for y in ys]
-        ax.plot(xs, data, color=colour, lw=1.4, label=label if first else None, **kw)
+    def line(ax: Any, r: dict[str, Any], ys: Series, **kw: Any) -> None:
+        colour = charts.ORANGE if r["limited"] else charts.BLUE
+        ax.plot(xs, [math.nan if y is None else y for y in ys], color=colour, lw=1.4, **kw)
 
     for r in runs:
-        who = f"k6 at {K6_CPUS} cores" if r["limited"] else "k6 unlimited"
         w = r["windows"]
-        line(axes[0, 0], r, w["k6_cpu_cores"], who)
-        line(axes[0, 1], r, w["k6_mean_ms"], f"{who}: k6's timing")
-        line(axes[0, 1], r, r["server"]["frontend-proxy_mean_ms"], f"{who}: Envoy's timing", ls=":")
-        line(axes[1, 0], r, r["server"]["db_restarts"], who)
-        rate = [100 * e / n if n else None for e, n in zip(w["errors_5xx"], w["requests"],
-                                                           strict=True)]  # fmt: skip
-        line(axes[1, 1], r, rate, who)
-    axes[0, 0].axhline(K6_CPUS, color=muted, lw=1, ls="--")
-    axes[0, 0].annotate("k6's limit", (10, K6_CPUS), xytext=(0, 3),
-                        textcoords="offset points", fontsize=8, color=muted)  # fmt: skip
-    axes[0, 0].set(ylabel="cores", ylim=(0, 0.42))
-    axes[0, 0].set_title("k6's CPU use", loc="left")
-    axes[0, 1].set(ylabel="ms (log)", yscale="log")
-    axes[0, 1].set_title("Mean response time, by who measured it", loc="left")
-    axes[1, 0].set(ylabel="restarts so far", xlabel="seconds since the ramp began")
-    axes[1, 0].set_title("Database (astronomy-db) restarts", loc="left")
-    axes[1, 1].set(ylabel="% of requests", xlabel="seconds since the ramp began")
-    axes[1, 1].set_title("Server errors (5xx)", loc="left")
-    for ax in axes.flat:
-        ax.legend(fontsize=8, frameon=False, loc="upper left")
+        line(axes[0], r, w["k6_cpu_cores"])
+        line(axes[1], r, w["k6_mean_ms"])
+        line(axes[1], r, r["server"]["frontend-proxy_mean_ms"], ls=":")
+        line(axes[2], r, r["server"]["db_restarts"])
+        rate = [
+            100 * e / n if n else None for e, n in zip(w["errors_5xx"], w["requests"], strict=True)
+        ]
+        line(axes[3], r, rate)
+    axes[0].axhline(K6_CPUS, color=charts.MUTED, lw=1, ls="--")
+    axes[0].annotate(
+        "k6's limit",
+        (WARMUP_S + 10, K6_CPUS),
+        xytext=(0, 3),
+        textcoords="offset points",
+        fontsize=charts.SMALL,
+        color=charts.MUTED,
+    )
+    axes[0].plot([], [], color=charts.ORANGE, label=f"k6 at {K6_CPUS} cores (3 runs)")
+    axes[0].plot([], [], color=charts.BLUE, label="k6 unlimited (3 runs)")
+    axes[0].legend(loc="upper left")
+    axes[0].set(ylabel="cores", ylim=(0, 0.42))
+    axes[0].set_title("k6's CPU use")
+    axes[1].plot([], [], color=charts.MUTED, lw=1.4, label="measured by k6")
+    axes[1].plot([], [], color=charts.MUTED, lw=1.4, ls=":", label="measured by Envoy")
+    axes[1].legend(loc="upper left")
+    axes[1].set(ylabel="ms (log)", yscale="log")
+    axes[1].set_title("Mean response time, by who measured it")
+    axes[2].set(ylabel="restarts\nso far")
+    axes[2].set_title("Database (astronomy-db) restarts")
+    axes[3].set(ylabel="% of requests", xlabel="seconds since the ramp began")
+    axes[3].set_title("Server errors (5xx)")
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [*LIMITED, *CONTROL], note="Grey: warm-up.")
 
 
 if __name__ == "__main__":

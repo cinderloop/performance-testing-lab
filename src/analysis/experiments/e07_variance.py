@@ -18,6 +18,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.inference import (
     bootstrap_diff_ci,
@@ -254,69 +255,65 @@ def main() -> None:
 
 
 def chart(result: dict[str, Any]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    style = {"A": ("#2a78d6", "o"), "B": ("#eb6834", "s")}
+    fig, (ax1, ax2) = charts.figure(2, row_height_in=3.3, height_ratios=(3, 2))
+    style = {"A": (charts.BLUE, "o"), "B": (charts.ORANGE, "s")}
     names = {"A": "A: baseline", "B": f"B: catalogue at {B_CPUS} cores"}
-    ink, muted = "#0b0b0b", "#52514e"
     rows = result["runs"]
-    fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(12, 4.4), width_ratios=(3, 2), facecolor="#fcfcfb"
-    )
-    for ax in (ax1, ax2):
-        ax.set_facecolor("#fcfcfb")
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=muted)
-
-    ax1.axvspan(8.5, 10.5, color="0.92", lw=0)
+    ax1.axvspan(8.5, 10.5, color=charts.BAND, lw=0)
     ax1.annotate(
         "Prometheus using\nmost of a core",
         (9.5, 9.72),
         ha="center",
         va="top",
-        fontsize=8,
-        color=muted,
+        fontsize=charts.SMALL,
+        color=charts.MUTED,
     )
     for c in ("A", "B"):
         colour, marker = style[c]
         pts = [(i + 1, r["api_p95"]) for i, r in enumerate(rows) if r["config"] == c]
         m = mean([y for _, y in pts])
-        ax1.axhline(m, color=colour, lw=1, ls="--", alpha=0.7)
-        ax1.scatter(*zip(*pts, strict=True), s=70, color=colour, marker=marker, label=names[c])
+        ax1.axhline(m, color=colour, lw=1, ls="--")
+        ax1.scatter(
+            *zip(*pts, strict=True), s=60, color=colour, marker=marker, label=names[c], zorder=3
+        )
         ax1.annotate(
-            f"mean {m:.2f}", (0.45, m), xytext=(0, 3), textcoords="offset points",
-            fontsize=8, color=muted,
-        )  # fmt: skip
+            f"mean {m:.2f}",
+            (0.45, m),
+            xytext=(0, 3),
+            textcoords="offset points",
+            fontsize=charts.SMALL,
+            color=charts.INK,
+        )
     ax1.set_xticks(range(1, 11), [f"{i}\n{r['config']}" for i, r in enumerate(rows, 1)])
     ax1.set(xlim=(0.4, 10.6), ylim=(6.8, 9.8), xlabel="run, in the order they ran")
-    ax1.set_ylabel("API success p95 per run (ms)")
-    ax1.set_title("Each run's API p95", loc="left", color=ink)
-    ax1.grid(axis="y", color="0.9")
-    ax1.set_axisbelow(True)
-    ax1.legend(fontsize=8, loc="upper left", frameon=False)
+    ax1.set_ylabel("API success p95 (ms)")
+    ax1.set_title("Each run's API p95")
+    charts.grid(ax1)
+    ax1.legend(loc="upper left")
 
     h4 = result["h4"]
     bars = [
-        ("Runs as the unit\n(5 values)", h4["run_level_ci"], "#2a78d6"),
-        (f"Requests as the unit\n({h4['requests_pooled']:,} values)", h4["naive_ci"], "#52514e"),
+        ("runs as the unit\n(5 values)", h4["run_level_ci"], charts.BLUE),
+        (f"requests as the unit\n({h4['requests_pooled']:,} values)", h4["naive_ci"], charts.MUTED),
     ]
     for y, (_, (lo, hi), colour) in enumerate(bars):
-        ax2.plot([lo, hi], [y, y], color=colour, lw=5, solid_capstyle="butt")
+        ax2.plot([lo, hi], [y, y], color=colour, lw=6, solid_capstyle="butt")
         ax2.annotate(
-            f"{lo:.2f} to {hi:.2f} ms", ((lo + hi) / 2, y), xytext=(0, 9),
-            textcoords="offset points", ha="center", fontsize=8, color=ink,
-        )  # fmt: skip
-    ax2.scatter(result["h1"]["api_p95_a"], [-0.45] * 5, s=45, color="#2a78d6")
-    ax2.set_yticks([0, 1, -0.45], [*(x[0] for x in bars), "The five A runs"])
-    ax2.set(ylim=(-0.8, 1.5), xlabel="A's API success p95 (ms)")
-    ax2.set_title("95% interval for A's p95, two ways", loc="left", color=ink)
-    ax2.grid(axis="x", color="0.9")
-    ax2.set_axisbelow(True)
+            f"{lo:.2f} to {hi:.2f} ms",
+            ((lo + hi) / 2, y),
+            xytext=(0, 9),
+            textcoords="offset points",
+            ha="center",
+            fontsize=charts.SMALL,
+            color=charts.INK,
+        )
+    ax2.scatter(result["h1"]["api_p95_a"], [-0.6] * 5, s=40, color=charts.BLUE)
+    ax2.set_yticks([0, 1, -0.6], [*(x[0] for x in bars), "the five A runs"])
+    ax2.set(ylim=(-1.0, 1.6), xlabel="A's API success p95 (ms)")
+    ax2.set_title("95% interval for A's p95, two ways")
+    charts.grid(ax2, "x")
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [r["run"] for r in rows])
 
 
 if __name__ == "__main__":

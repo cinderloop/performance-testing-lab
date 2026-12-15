@@ -18,6 +18,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.criteria import SOAK_EDGE_S, slower_than_usual
 from analysis.raw import load
@@ -212,47 +213,41 @@ def main() -> None:
 
 
 def chart(runs: Sequence[dict[str, Any]]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    ink, muted, surface = "#0b0b0b", "#52514e", "#fcfcfb"
-    colour = {SOAK: "#eb6834", SHORT: "#2a78d6"}
-    label = {SOAK: "Soak (62 min)", SHORT: "Load test (12 min)"}
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11, 7), sharex=True, facecolor=surface)
-    for ax in (ax1, ax2):
-        ax.set_facecolor(surface)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=muted)
-        ax.grid(axis="y", color="0.9")
-        ax.set_axisbelow(True)
+    colour = {SOAK: charts.ORANGE, SHORT: charts.BLUE}
+    label = {SOAK: "soak (62 min)", SHORT: "load test (12 min)"}
+    fig, (ax1, ax2) = charts.figure(2, row_height_in=3.0, sharex=True)
     for r in sorted(runs, key=lambda r: r["run"] != SOAK):
         c = colour[r["run"]]
         mem = r["series"]["mem_mib"]
         xs = [i * STEP / 60 for i, v in enumerate(mem) if v is not None]
-        ax1.plot(xs, [v for v in mem if v is not None], color=c, lw=2, label=label[r["run"]])
+        ax1.plot(xs, [v for v in mem if v is not None], color=c, lw=1.8, label=label[r["run"]])
         for t in r["restarts_s"]:
-            ax1.axvline(t / 60, color=c, lw=1, ls=":", alpha=0.8)
+            ax1.axvline(t / 60, color=c, lw=1, ls=":")
         p95 = r["checkout_p95_by_minute"]
         pts = [(m + 0.5, v) for m, v in enumerate(p95) if v is not None]
         if pts:
-            ax2.plot(
-                *zip(*pts, strict=True), color=c, lw=2, marker="o", ms=3, label=label[r["run"]]
-            )
-    ax1.axhline(LIMIT_MIB, color=muted, lw=1, ls="--")
-    ax1.annotate("email's memory limit (100 MiB)", (0.5, LIMIT_MIB), xytext=(0, 4),
-                 textcoords="offset points", fontsize=8, color=muted)  # fmt: skip
+            ax2.plot(*zip(*pts, strict=True), color=c, lw=1.8, marker="o", ms=3)
+    ax1.axhline(LIMIT_MIB, color=charts.MUTED, lw=1, ls="--")
+    ax1.annotate(
+        "email's memory limit (100 MiB)",
+        (0.5, LIMIT_MIB),
+        xytext=(0, 4),
+        textcoords="offset points",
+        fontsize=charts.SMALL,
+        color=charts.MUTED,
+    )
     ax1.set_ylim(0, LIMIT_MIB * 1.15)
     ax1.set_ylabel("email memory (MiB)")
-    ax1.set_title("email's memory with the leak on (swap not included)", loc="left", color=ink)
-    ax1.legend(fontsize=8, frameon=False, loc="lower right")
+    ax1.set_title("email's memory with the leak on (swap not included)")
+    charts.grid(ax1)
+    ax1.legend(loc="lower right")
     ax2.set_ylim(bottom=0)
-    ax2.set_ylabel("checkout success p95 (ms)")
+    ax2.set_ylabel("checkout success\np95 (ms)")
     ax2.set_xlabel("minutes since k6 started")
-    ax2.set_title("Checkout latency, per minute", loc="left", color=ink)
+    ax2.set_title("Checkout latency, per minute")
+    charts.grid(ax2)
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [r["run"] for r in runs])
 
 
 if __name__ == "__main__":

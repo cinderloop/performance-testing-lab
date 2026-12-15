@@ -21,6 +21,7 @@ import urllib.request
 from collections.abc import Sequence
 from typing import Any
 
+from analysis import charts
 from analysis.inference import compare, cv, mean
 from analysis.warmup import WARMUP_S
 from perflab.paths import ROOT
@@ -234,60 +235,61 @@ def main() -> None:
 
 
 def chart(result: dict[str, Any]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    style = {"on": ("#2a78d6", "o", "Tracing on"), "reduced": ("#eb6834", "s", "Tracing reduced")}
-    ink, muted, surface = "#0b0b0b", "#52514e", "#fcfcfb"
+    fig, (ax1, ax2) = charts.figure(2, row_height_in=3.4)
+    style = {
+        "on": (charts.BLUE, "o", "tracing on"),
+        "reduced": (charts.ORANGE, "s", "tracing reduced"),
+    }
     rows = result["runs"]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.6), width_ratios=(1, 1), facecolor=surface)
-    for ax in (ax1, ax2):
-        ax.set_facecolor(surface)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=muted)
-
     for c, (colour, marker, label) in style.items():
         pts = [(i + 1, r["api_p95"]) for i, r in enumerate(rows) if r["config"] == c]
         m = mean([y for _, y in pts])
-        ax1.axhline(m, color=colour, lw=1, ls="--", alpha=0.7)
-        ax1.scatter(*zip(*pts, strict=True), s=70, color=colour, marker=marker, label=label)
+        ax1.axhline(m, color=colour, lw=1, ls="--")
+        ax1.scatter(
+            *zip(*pts, strict=True), s=60, color=colour, marker=marker, label=label, zorder=3
+        )
         ax1.annotate(
-            f"mean {m:.2f}", (0.45, m), xytext=(0, 3), textcoords="offset points",
-            fontsize=8, color=muted,
-        )  # fmt: skip
+            f"mean {m:.2f}",
+            (0.45, m),
+            xytext=(0, 3),
+            textcoords="offset points",
+            fontsize=charts.SMALL,
+            color=charts.INK,
+        )
     ax1.set_xticks(range(1, 11), [str(i) for i in range(1, 11)])
     ax1.set(xlim=(0.4, 10.6), ylim=(6, 7.8), xlabel="run, in the order they ran")
-    ax1.set_ylabel("API success p95 per run (ms)")
-    ax1.set_title("Each run's API p95", loc="left", color=ink)
-    ax1.grid(axis="y", color="0.9")
-    ax1.set_axisbelow(True)
-    ax1.legend(fontsize=8, loc="center right", frameon=False)
+    ax1.set_ylabel("API success p95 (ms)")
+    ax1.set_title("Each run's API p95")
+    charts.grid(ax1)
+    ax1.legend(loc="center right")
 
     pc = result["per_container"]
     top = sorted(pc, key=lambda c: pc[c]["diff"])[:7][::-1]
-    y = range(len(top))
     h = 0.36
     for offset, (c, (colour, _, label)) in zip((h / 2, -h / 2), style.items(), strict=True):
         vals = [pc[n][f"mean_{c}"] for n in top]
-        ax2.barh([i + offset for i in y], vals, height=h - 0.04, color=colour, label=label)
+        ax2.barh(
+            [i + offset for i in range(len(top))], vals, height=h - 0.04, color=colour, label=label
+        )
     for i, n in enumerate(top):
         v = pc[n]
         ax2.annotate(
             f"{v['diff']:+.3f} ({v['diff_pct_of_on']:+.0%})",
-            (max(v["mean_on"], v["mean_reduced"]), i), xytext=(4, 0),
-            textcoords="offset points", va="center", fontsize=8, color=ink,
-        )  # fmt: skip
-    ax2.set_yticks(list(y), top)
-    ax2.set_xlim(0, max(pc[n]["mean_on"] for n in top) * 1.35)
+            (max(v["mean_on"], v["mean_reduced"]), i),
+            xytext=(4, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=charts.SMALL,
+            color=charts.INK,
+        )
+    ax2.set_yticks(range(len(top)), top)
+    ax2.set_xlim(0, max(pc[n]["mean_on"] for n in top) * 1.45)
     ax2.set_xlabel("mean CPU from 150 s to 720 s (cores)")
-    ax2.set_title("The seven largest CPU drops", loc="left", color=ink)
-    ax2.grid(axis="x", color="0.9")
-    ax2.set_axisbelow(True)
-    ax2.legend(fontsize=8, loc="lower right", frameon=False)
+    ax2.set_title("The seven largest CPU drops")
+    charts.grid(ax2, "x")
+    ax2.legend(loc="lower right")
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [r["run"] for r in rows])
 
 
 if __name__ == "__main__":

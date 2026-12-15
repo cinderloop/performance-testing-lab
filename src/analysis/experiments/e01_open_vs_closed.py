@@ -18,6 +18,7 @@ from collections import Counter
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.inference import compare, mean
 from analysis.raw import Request, _epoch, _open, load
@@ -335,42 +336,56 @@ def main() -> None:
 
 
 def chart(result: dict[str, Any]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
+    fig, axes = charts.figure(4, row_height_in=2.1, sharex=True)
     b = result["bins_10s_mean_of_runs"]
-    fig, axes = plt.subplots(4, 1, figsize=(11, 10), sharex=True)
     panels = (
-        ("requests_per_s", "requests started / s", None),
+        ("requests_per_s", "requests\nstarted/s", None),
         ("error_rate", "error rate", None),
-        ("success_p95_ms", "success p95 (ms, log)", "log"),
-        ("vus", "active VUs (mean)", None),
+        ("success_p95_ms", "success p95\n(ms, log)", "log"),
+        ("vus", "active VUs", None),
     )
-    shade = {"stall": "C3", "slowdown": "C1"}
     phases = result["runs"][0]["phases"]
+    spans = (
+        ((0, WARMUP_S), charts.BAND, None, "warm-up"),
+        (phases["slowdown"]["window_s"], "#e3e2df", None, "catalogue at 0.24 cores"),
+        (phases["stall"]["window_s"], "#cfcdc9", None, "paused"),
+        ((PLANNED_END_S, 750), charts.BAND, "//", "limit stayed on"),
+    )
     for ax, (key, label, scale) in zip(axes, panels, strict=True):
-        for model, colour in (("open", "C0"), ("closed", "C2")):
+        for model, colour in (("open", charts.BLUE), ("closed", charts.ORANGE)):
             ys = b[model][key]
             xs = [i * BIN_S + BIN_S / 2 for i in range(len(ys))]
             ax.plot(xs, [math.nan if y is None else y for y in ys], color=colour, label=model)
-        for name, colour in shade.items():
-            a, e = phases[name]["window_s"]
-            ax.axvspan(a, e, color=colour, alpha=0.12, lw=0)
-        ax.axvspan(PLANNED_END_S, 750, color="C1", alpha=0.05, lw=0, hatch="//")
-        ax.axvspan(0, WARMUP_S, color="0.85", alpha=0.5, lw=0)
+        for (a, e), colour, hatch, _ in spans:
+            edge = "#c9c7c2" if hatch else colour
+            ax.axvspan(a, e, facecolor=colour, edgecolor=edge, lw=0, hatch=hatch, zorder=0)
         ax.set_ylabel(label)
+        charts.grid(ax)
         if scale:
             ax.set_yscale(scale)
-    axes[0].legend(loc="upper right", fontsize=8)
-    axes[0].set_title(
-        "Open vs closed, mean of 5 runs each, 10 s bins by start time"
-        " (grey: warm-up, red: stall, orange: 0.24 cores; the limit stayed on after 570 s)"
-    )
-    axes[-1].set_xlabel("seconds since start")
+    top = axes[0]
+    for (a, e), _, _, name in spans[1:3]:
+        top.annotate(
+            name,
+            ((a + e) / 2, 1.0),
+            xycoords=("data", "axes fraction"),
+            ha="center",
+            va="bottom",
+            fontsize=charts.SMALL,
+            color=charts.MUTED,
+        )
+    top.legend(loc="lower left", ncols=2)
+    top.set_title("Open vs closed: mean of 5 runs each, 10 s bins", pad=18)
+    axes[-1].set_xlabel("seconds since k6 started")
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(
+        fig,
+        CHART,
+        [*OPEN, *CLOSED],
+        note="Light grey: warm-up; dark: product-catalog paused (the stall); mid-grey:"
+        " product-catalog at 0.24 cores; hatched: that limit stayed on after its planned end"
+        " (see Deviations).",
+    )
 
 
 if __name__ == "__main__":

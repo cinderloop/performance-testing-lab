@@ -16,6 +16,7 @@ from collections import Counter
 from collections.abc import Sequence
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.inference import mean
 from analysis.raw import Request, load
@@ -290,57 +291,60 @@ def main() -> None:
 
 
 def chart(runs: list[dict[str, Any]]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    blue, orange, muted = "#2a78d6", "#eb6834", "#52514e"
-    fig, axes = plt.subplots(2, 2, figsize=(12, 7.6), sharex=True, facecolor="#fcfcfb")
-    for ax in axes.flat:
-        ax.set_facecolor("#fcfcfb")
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=muted)
-        ax.grid(axis="y", color="0.9")
-        ax.set_axisbelow(True)
+    fig, axes = charts.figure(4, row_height_in=2.3, sharex=True)
+    for ax in axes:
+        charts.grid(ax)
         for a, b in ((330, 510), (750, 930)):
-            ax.axvspan(a, b, color="0.95", lw=0)
-    seen: set[bool] = set()
+            ax.axvspan(a, b, color=charts.BAND, lw=0)
     for r in runs:
-        label = None
-        if r["raised"] not in seen:
-            seen.add(r["raised"])
-            label = "database at 256 MiB" if r["raised"] else "database at 80 MiB (baseline)"
-        colour = orange if r["raised"] else blue
+        colour = charts.ORANGE if r["raised"] else charts.BLUE
         w, s = r["windows"], r["server"]
         rate = [
             100 * b / t if t else math.nan for b, t in zip(w["failed"], w["requests"], strict=True)
         ]
         for ax, ys in (
-            (axes[0, 0], rate),
-            (axes[0, 1], s["astronomy-db_restarts"]),
-            (axes[1, 0], s["closed_per_s"]),
-            (axes[1, 1], s["product-catalog_cpu_cores"]),
+            (axes[0], rate),
+            (axes[1], s["astronomy-db_restarts"]),
+            (axes[2], s["closed_per_s"]),
+            (axes[3], s["product-catalog_cpu_cores"]),
         ):
             xs = [i * STEP for i in range(len(ys))]
-            ax.plot(xs, [math.nan if y is None else y for y in ys], color=colour, lw=1.4,
-                    label=label)  # fmt: skip
-    axes[0, 0].set(ylabel="% of requests")
-    axes[0, 0].set_title("Failed requests", loc="left")
-    axes[0, 1].set(ylabel="restarts so far")
-    axes[0, 1].set_title("Database restarts", loc="left")
-    axes[1, 0].set(ylabel="per second", xlabel="seconds since the run began")
-    axes[1, 0].set_title("Database connections product-catalog threw away", loc="left")
-    axes[1, 1].set(ylabel="cores", xlabel="seconds since the run began")
-    axes[1, 1].set_title("product-catalog's CPU use", loc="left")
-    for x, name in ((180, "L"), (420, "0.75 B"), (630, "1.0 B"), (840, "1.25 B"), (1050, "1.5 B"),
-                    (1330, "L")):  # fmt: skip
-        for ax in axes[0]:
-            ax.annotate(name, (x, 1), xycoords=("data", "axes fraction"), ha="center", va="top",
-                        fontsize=8, color=muted)  # fmt: skip
-    axes[0, 0].legend(fontsize=8, frameon=False, loc="center left")
+            ax.plot(xs, [math.nan if y is None else y for y in ys], color=colour, lw=1.4)
+    axes[0].plot([], [], color=charts.BLUE, label="database at 80 MiB (baseline, 2 runs)")
+    axes[0].plot([], [], color=charts.ORANGE, label="database at 256 MiB (2 runs)")
+    axes[0].legend(loc="center left")
+    axes[0].set(ylabel="% of requests")
+    axes[0].set_title("Failed requests", pad=16)
+    axes[1].set(ylabel="restarts\nso far")
+    axes[1].set_title("Database restarts")
+    axes[2].set(ylabel="per second")
+    axes[2].set_title("Database connections product-catalog threw away")
+    axes[3].set(ylabel="cores", xlabel="seconds since the run began")
+    axes[3].set_title("product-catalog's CPU use")
+    for x, name in (
+        (180, "L"),
+        (420, "0.75 B"),
+        (630, "1.0 B"),
+        (840, "1.25 B"),
+        (1050, "1.5 B"),
+        (1330, "L"),
+    ):
+        axes[0].annotate(
+            name,
+            (x, 1),
+            xycoords=("data", "axes fraction"),
+            ha="center",
+            va="bottom",
+            fontsize=charts.SMALL,
+            color=charts.MUTED,
+        )
     fig.tight_layout()
-    fig.savefig(CHART, dpi=130)
+    charts.save(
+        fig,
+        CHART,
+        [*BASELINE, *RAISED],
+        note="Shaded: the load steps 0.75 B and 1.25 B; B = 2966 sessions/min.",
+    )
 
 
 if __name__ == "__main__":

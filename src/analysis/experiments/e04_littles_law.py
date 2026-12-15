@@ -15,6 +15,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from analysis import charts
 from analysis.inference import littles_law, mean, mean_concurrency
 from analysis.raw import _epoch, _open
 from perflab.paths import ROOT
@@ -166,44 +167,64 @@ def main() -> None:
 
 
 def chart(result: dict[str, Any], vus: list[tuple[float, float]]) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.2))
+    fig, (ax1, ax2) = charts.figure(2, row_height_in=3.2)
     mins = result["soak_minutes"]
-    ax1.plot([m["start_s"] / 60 for m in mins], [m["ratio_gauge"] for m in mins], label="VU gauge")
+    xs = [m["start_s"] / 60 for m in mins]
+    ax1.axhspan(0.95, 1.05, color=charts.BAND, lw=0)
+    ax1.annotate(
+        "pre-registered ±5%",
+        (xs[-1], 1.05),
+        xytext=(0, -12),
+        textcoords="offset points",
+        ha="right",
+        fontsize=charts.SMALL,
+        color=charts.MUTED,
+    )
+    ax1.plot(xs, [m["ratio_gauge"] for m in mins], color=charts.BLUE, label="VU gauge")
     ax1.plot(
-        [m["start_s"] / 60 for m in mins],
-        [m["ratio_overlap"] for m in mins],
-        label="session overlap",
+        xs, [m["ratio_overlap"] for m in mins], color=charts.ORANGE, lw=1.4, label="session overlap"
     )
-    ax1.axhspan(0.95, 1.05, color="0.9", label="pre-registered ±5%")
-    ax1.set(
-        title="Soak, each minute: measured L / (λ × W)",
-        xlabel="minutes since start",
-        ylabel="ratio",
-        ylim=(0.85, 1.15),
-    )
-    ax1.legend(loc="lower right", fontsize=8)
+    ax1.set(xlabel="minutes since k6 started", ylabel="ratio", ylim=(0.85, 1.15))
+    ax1.set_title("Soak, each minute: measured L ÷ (λ × W)")
+    charts.grid(ax1)
+    ax1.legend(loc="lower left", ncols=2)
 
-    ax2.plot([t / 60 for t, _ in vus], [v for _, v in vus], lw=0.8, color="0.3", label="active VUs")
+    ax2.plot([t / 60 for t, _ in vus], [v for _, v in vus], lw=1.2, color=charts.MUTED)
+    ax2.annotate(
+        "active VUs",
+        (20.3, 160),
+        xytext=(4, 6),
+        textcoords="offset points",
+        fontsize=charts.SMALL,
+        color=charts.MUTED,
+    )
     for name, w in result["stress"].items():
         a, b = w["window_s"]
-        s = w["sessions"]
-        ax2.hlines(s["predicted_L"], a / 60, b / 60, color="C1", lw=2.5)
-        ax2.hlines(w["offered"]["predicted_L_offered"], a / 60, b / 60, color="C3", lw=1.5, ls="--")
-        ax2.annotate(
-            name, (a / 60, s["predicted_L"]), textcoords="offset points", xytext=(0, 6), fontsize=8
+        ax2.hlines(w["sessions"]["predicted_L"], a / 60, b / 60, color=charts.BLUE, lw=3)
+        ax2.hlines(
+            w["offered"]["predicted_L_offered"],
+            a / 60,
+            b / 60,
+            color=charts.ORANGE,
+            lw=1.8,
+            ls="--",
         )
-    ax2.plot([], [], color="C1", lw=2.5, label="λ_completed × W")
-    ax2.plot([], [], color="C3", lw=1.5, ls="--", label="λ_offered × W")
-    ax2.set(title="Stress: active VUs vs Little's Law", xlabel="minutes since start", ylabel="VUs")
-    ax2.legend(loc="upper left", fontsize=8)
+        ax2.annotate(
+            name.replace("at_", ""),
+            (a / 60, w["offered"]["predicted_L_offered"]),
+            xytext=(0, 5),
+            textcoords="offset points",
+            fontsize=charts.SMALL,
+            color=charts.INK,
+        )
+    ax2.plot([], [], color=charts.BLUE, lw=3, label="λ completed × W")
+    ax2.plot([], [], color=charts.ORANGE, lw=1.8, ls="--", label="λ offered × W")
+    ax2.set(xlabel="minutes since k6 started", ylabel="VUs")
+    ax2.set_title("Stress: active VUs vs Little's Law")
+    charts.grid(ax2)
+    ax2.legend(loc="upper left")
     fig.tight_layout()
-    CHART.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [SOAK, STRESS])
 
 
 if __name__ == "__main__":

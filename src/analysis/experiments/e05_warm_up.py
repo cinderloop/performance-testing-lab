@@ -11,6 +11,7 @@ import math
 import statistics
 from typing import Any
 
+from analysis import charts
 from analysis import plan as plan_mod
 from analysis.inference import mser
 from analysis.raw import load
@@ -108,32 +109,41 @@ def main() -> None:
 
 
 def chart(per_run: list[dict[str, Any]], window: int) -> None:
-    import matplotlib  # noqa: PLC0415 (only the chart needs it)
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.2))
-    for i, r in enumerate(per_run):
-        xs = [k * WINDOW_S for k in range(len(r["p95_ms"]))]
-        norm = [None if v is None else v / r["steady_p95_ms"] for v in r["p95_ms"]]
-        ax1.plot(xs, norm, lw=1, label=f"run {i + 1}")
-        ax1.axvline(r["mser_s"], color=f"C{i}", ls=":", lw=1)
-        normm = [None if v is None else v / r["steady_median_ms"] for v in r["median_ms"]]
-        ax2.plot(xs, normm, lw=1)
-    for ax, what in ((ax1, "p95"), (ax2, "median")):
-        ax.axvspan(0, window, color="0.88", label=f"warm-up window ({window} s)")
-        ax.axhline(1, color="0.4", lw=0.8)
-        ax.set(
-            title=f"Success {what} per 10 s window / steady {what}",
-            xlabel="seconds since k6 start",
-            ylabel="× steady",
-            xlim=(0, 600),
-        )
-    ax1.legend(fontsize=8, loc="upper right")
+    fig, axes = charts.figure(2, row_height_in=3.0, sharex=True)
+    for ax, key, steady, what in (
+        (axes[0], "p95_ms", "steady_p95_ms", "p95"),
+        (axes[1], "median_ms", "steady_median_ms", "median"),
+    ):
+        ax.axvspan(0, window, color=charts.BAND, lw=0)
+        ax.axhline(1, color=charts.MUTED, lw=1)
+        series = []
+        for r in per_run:
+            xs = [k * WINDOW_S for k in range(len(r[key]))]
+            norm = [math.nan if v is None else v / r[steady] for v in r[key]]
+            series.append(norm)
+            ax.plot(xs, norm, lw=0.8, color="#b9b7b2")
+        n = min(len(s) for s in series)
+        mean = [sum(s[k] for s in series) / len(series) for k in range(n)]
+        ax.plot([k * WINDOW_S for k in range(n)], mean, color=charts.BLUE, lw=2.2)
+        ax.set(ylabel="× steady", xlim=(0, 600))
+        ax.set_title(f"Success {what} per 10 s window ÷ steady {what}")
+        charts.grid(ax)
+    axes[1].annotate(
+        f"warm-up\nexcluded ({window} s)",
+        (window * 0.6, 0.72),
+        xycoords=("data", "axes fraction"),
+        xytext=(0, 0),
+        textcoords="offset points",
+        ha="center",
+        fontsize=charts.SMALL,
+        color=charts.MUTED,
+    )
+    axes[0].plot([], [], color="#b9b7b2", lw=0.8, label="each of 5 runs")
+    axes[0].plot([], [], color=charts.BLUE, lw=2.2, label="mean of the runs")
+    axes[0].legend(loc="lower right", ncols=2)
+    axes[1].set_xlabel("seconds since k6 started")
     fig.tight_layout()
-    CHART.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(CHART, dpi=130)
+    charts.save(fig, CHART, [r["run"] for r in per_run])
 
 
 if __name__ == "__main__":
