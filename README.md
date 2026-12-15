@@ -6,7 +6,7 @@ A local, reproducible lab for load testing the [OpenTelemetry Demo](https://gith
 
 Load is only ever sent to the local demo. A guard in every k6 script refuses any other host, and every tool is bound to `127.0.0.1`.
 
-**Status:** the lab, its dashboards and eight measurement experiments are done ([docs/experiments](docs/experiments/README.md)). Diagnosis (Phase 5) is done: the [first bottleneck report](docs/reports/baseline-bottleneck.md), the [observer effect](docs/experiments/10-observer-effect.md), [fault injection](docs/experiments/11-fault-injection.md) and the [leak soak](docs/experiments/12-leak-soak.md) are done, with a [report template](docs/reports/TEMPLATE.md).
+**Status:** the lab, its dashboards and eight measurement experiments are done ([docs/experiments](docs/experiments/README.md)). Diagnosis (Phase 5) is done too: the [first bottleneck report](docs/reports/baseline-bottleneck.md), the [observer effect](docs/experiments/10-observer-effect.md), [fault injection](docs/experiments/11-fault-injection.md) and the [leak soak](docs/experiments/12-leak-soak.md), plus a [report template](docs/reports/TEMPLATE.md).
 
 ## Quick start
 
