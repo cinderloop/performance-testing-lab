@@ -402,3 +402,17 @@ def test_chart_caption_names_every_run_and_wraps() -> None:
     assert all(r in text.replace("\n", " ") for r in runs)
     assert all(len(line) <= charts.CAPTION_CHARS for line in text.splitlines())
     assert charts.caption_text(runs[:1]).startswith("Run: ")
+
+
+def test_chart_dir_override_writes_elsewhere(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from analysis import charts  # noqa: PLC0415
+
+    monkeypatch.setenv("PERFLAB_CHART_DIR", str(tmp_path / "copies"))
+    (tmp_path / "copies").mkdir()
+    fig, ax = charts.figure()
+    ax.plot([0, 1], [0, 1])
+    out = charts.save(fig, tmp_path / "docs" / "c.png", ["run-a"])
+    assert [p.parent.name for p in out] == ["copies", "copies"]
+    assert not (tmp_path / "docs").exists()

@@ -8,10 +8,16 @@ Every experiment chart uses this module, so they look alike and stay readable at
 
 Colours: categorical series use SERIES in order and never cycle; ink, muted text, gridlines and the
 surface are shared. Text is never drawn in a series colour.
+
+Two environment variables, for copies made outside the repo (for example an article's images):
+- PERFLAB_CHART_THEME=series uses the article series' palette and font instead of the lab's;
+- PERFLAB_CHART_DIR=<dir> writes the PNG and SVG there instead of next to the experiment docs.
+Neither changes what a chart shows.
 """
 
 from __future__ import annotations
 
+import os
 import textwrap
 from collections.abc import Sequence
 from pathlib import Path
@@ -31,6 +37,15 @@ BLUE = "#2a78d6"
 ORANGE = "#eb6834"
 GREEN = "#1f9e74"
 SERIES = (BLUE, ORANGE, GREEN)
+FONT_FAMILY: list[str] = ["DejaVu Sans"]
+
+# The article series' palette (article/performance-series/images/STYLE.md in the author's notes):
+# white background, ink #1E2633, primary #2F5BEA, accent #E8890C.
+if os.environ.get("PERFLAB_CHART_THEME") == "series":
+    INK, MUTED, SURFACE, GRID, BAND = "#1E2633", "#5B6575", "#FFFFFF", "#D5DAE3", "#F4F6FA"
+    BLUE, ORANGE, GREEN = "#2F5BEA", "#E8890C", "#1F9E74"
+    SERIES = (BLUE, ORANGE, GREEN)
+    FONT_FAMILY = ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"]
 
 # Sizes
 FIG_WIDTH_IN = 7.0
@@ -51,6 +66,8 @@ def setup() -> Any:
     plt.rcParams.update(
         {
             "font.size": FONT,
+            "font.family": "sans-serif",
+            "font.sans-serif": FONT_FAMILY,
             "axes.titlesize": FONT + 1,
             "axes.titlelocation": "left",
             "axes.titlecolor": INK,
@@ -100,6 +117,9 @@ def caption_text(runs: Sequence[str], note: str | None = None) -> str:
 
 def save(fig: Figure, png: Path, runs: Sequence[str], note: str | None = None) -> list[Path]:
     """Save PNG and SVG side by side, with a caption naming the source runs under the chart."""
+    out_dir = os.environ.get("PERFLAB_CHART_DIR")
+    if out_dir:
+        png = Path(out_dir) / png.name
     text = caption_text(runs, note)
     if text:
         fig.text(0.01, -0.01, text, ha="left", va="top", fontsize=CAPTION, color=MUTED)
