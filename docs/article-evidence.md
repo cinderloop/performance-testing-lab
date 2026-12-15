@@ -28,3 +28,4 @@ In progress.
 | Topic | Experiment | Headline | Chart |
 |---|---|---|---|
 | Finding a bottleneck | [09](experiments/09-bottleneck-hunt.md), [report](reports/baseline-bottleneck.md) | Raising one memory limit took database restarts from 35 and 38 to none, and exposed the next bottleneck | [chart](experiments/img/09-bottleneck-hunt.png) |
+| The observer effect | [10](experiments/10-observer-effect.md) | Turning tracing down cut the API p95 by 11.5% in all five pairs and saved a quarter of a core; the Python service, not the busiest one, paid most | [chart](experiments/img/10-observer-effect.png) |
