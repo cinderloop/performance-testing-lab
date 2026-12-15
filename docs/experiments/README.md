@@ -24,6 +24,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 - **The run is the unit** when comparing configurations ([ADR 0007](../decisions/0007-statistics-unit.md)). Distributions use pooled raw data, never averaged per-run percentiles.
 - **Warm-up: the first 150 s** after k6 starts are excluded from steady-state statistics ([experiment 05](05-warm-up.md)). Every result states the window it excluded, including "none" for results computed before 05.
 - **Only valid runs** (`manifest.json` → `valid: true`) count. Invalid attempts are listed, not used.
+- **Charts share one style** (`src/analysis/charts.py`): readable at phone width, saved as PNG and SVG, with the runs they came from in the caption. Each experiment's script redraws its chart from the committed runs and data files.
 - **Results are relative to this laptop** ([environment](../environment.md)): the shape of a result should hold elsewhere, the numbers won't.
 - Statistics live in `src/analysis/inference.py`, tested against hand-computed values. Each experiment's analysis script is `src/analysis/experiments/eNN_*.py`, and it writes the numbers and charts the doc uses to `docs/experiments/data/` and `docs/experiments/img/`.
 

@@ -1,7 +1,7 @@
 # Every common action. `make help` lists them.
 SCENARIO ?= scenarios/smoke.ts
 
-.PHONY: help setup fetch up down reset ports run lint typecheck inspect test check format dashboards dashboards-check
+.PHONY: help setup fetch up down reset ports run rerun lint typecheck inspect test check format dashboards dashboards-check
 
 help: ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -28,6 +28,9 @@ ports: ## check that every published port is bound to 127.0.0.1
 
 run: ## reset, then run SCENARIO in a k6 container (results/<run-id>/)
 	uv run perflab run $(SCENARIO)
+
+rerun: ## run again with the exact command results/$(RUN)/manifest.json records
+	uv run perflab rerun $(RUN)
 
 lint: ## ESLint, Prettier, ruff
 	npm run lint

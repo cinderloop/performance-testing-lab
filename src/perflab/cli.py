@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import shlex
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from analysis import report
 from perflab import compose, dashboards, interventions, phase_marks, traces
-from perflab.paths import K6_DIR, ROOT, UPSTREAM_DIR, load_pin
+from perflab.paths import K6_DIR, RESULTS_DIR, ROOT, UPSTREAM_DIR, load_pin
 from perflab.ports import port_violations, published_ports
 from perflab.reset import reset
 from perflab.runner import RunOptions, run
@@ -233,6 +235,41 @@ def cmd_run(args: argparse.Namespace) -> int:
     )
 
 
+def replay_args(manifest: dict[str, Any]) -> list[str]:
+    """The `perflab run …` arguments a run was made with, from its manifest."""
+    args = list(manifest["command"]["perflab"][1:])  # [0] is the perflab executable's path
+    if not args or args[0] != "run":
+        raise ValueError("the manifest doesn't record a `perflab run` command")
+    return args
+
+
+def cmd_rerun(args: argparse.Namespace) -> int:
+    path = RESULTS_DIR / args.run_id / "manifest.json"
+    if not path.is_file():
+        print(f"perflab rerun: no {path}", file=sys.stderr)
+        return 2
+    manifest = json.loads(path.read_text())
+    try:
+        replay = replay_args(manifest)
+    except ValueError as e:
+        print(f"perflab rerun: {e}", file=sys.stderr)
+        return 2
+    recorded = manifest["git"]["commit"]
+    head = subprocess.run(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    print("perflab " + " ".join(shlex.quote(a) for a in replay))
+    if head != recorded:
+        print(
+            f"note: {args.run_id} ran at commit {recorded[:7]}; HEAD is {head[:7]}. For an exact"
+            f" replay of the scripts, run this from `git checkout {recorded[:7]}`.",
+            file=sys.stderr,
+        )
+    if args.dry_run:
+        return 0
+    return main(replay)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="perflab", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -314,6 +351,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     run_p.add_argument("k6_args", nargs=argparse.REMAINDER, help="extra k6 arguments after --")
     run_p.set_defaults(f=cmd_run)
+    rr = sub.add_parser("rerun", help="run again with the exact command a run's manifest records")
+    rr.add_argument("run_id", help="a directory name under results/")
+    rr.add_argument("--dry-run", action="store_true", help="print the command, don't run it")
+    rr.set_defaults(f=cmd_rerun)
     args = p.parse_args(argv)
     if getattr(args, "k6_args", None) and args.k6_args[0] == "--":
         args.k6_args = args.k6_args[1:]

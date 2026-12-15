@@ -151,3 +151,29 @@ def test_containers_outside_the_lab_config_are_unexpected() -> None:
         "otel-ebpf-profiler",
         "toolshop-web-1",
     ]
+
+
+def test_rerun_replays_the_recorded_perflab_arguments() -> None:
+    from perflab.cli import replay_args  # noqa: PLC0415
+
+    manifest = {
+        "command": {
+            "perflab": [
+                "/x/.venv/bin/perflab",
+                "run",
+                "--require-valid",
+                "--intervene",
+                "0:flag:emailMemoryLeak:1x",
+                "scenarios/soak.ts",
+            ]
+        }
+    }
+    assert replay_args(manifest) == [
+        "run",
+        "--require-valid",
+        "--intervene",
+        "0:flag:emailMemoryLeak:1x",
+        "scenarios/soak.ts",
+    ]
+    with pytest.raises(ValueError, match="perflab run"):
+        replay_args({"command": {"perflab": ["/x/perflab", "reset"]}})
