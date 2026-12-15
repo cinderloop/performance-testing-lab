@@ -1,0 +1,31 @@
+# email container, read at 2026-12-15T18:05:02Z, after the soak run 20261215T165923Z-soak-9e80 ended (18:03 UTC).
+# Same container as the soak (no reset since); the leak flag was already off again.
+
+$ docker inspect email --format "mem={{.HostConfig.Memory}} swap={{.HostConfig.MemorySwap}} started={{.State.StartedAt}} restarts={{.RestartCount}} oom_killed={{.State.OOMKilled}}"
+mem=104857600 swap=209715200 started=2026-12-15T16:59:32.543478467Z restarts=0 oom_killed=false
+
+$ cat /sys/fs/cgroup/memory.current
+97685504
+
+$ cat /sys/fs/cgroup/memory.max
+104857600
+
+$ cat /sys/fs/cgroup/memory.swap.current
+67403776
+
+$ cat /sys/fs/cgroup/memory.swap.max
+104857600
+
+$ cat /sys/fs/cgroup/memory.events
+low 0
+high 0
+max 4740
+oom 0
+oom_kill 0
+oom_group_kill 0
+sock_throttled 684
+
+$ grep -E "^(anon|file|swapcached) " /sys/fs/cgroup/memory.stat
+anon 80941056
+file 6721536
+swapcached 3788800

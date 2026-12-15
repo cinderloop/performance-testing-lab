@@ -15,7 +15,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 09 | [Bottleneck hunt](09-bottleneck-hunt.md) | 5.1 | done: the database's memory limit breaks first |
 | 10 | [Observer effect](10-observer-effect.md) | 5.2 | done: full tracing made the API p95 13% slower |
 | 11 | [Fault injection](11-fault-injection.md) | 5.3 | done: all 5 faults seen; the SLO gate passed 3, blame wrong in 2 |
-| 12 | [A soak test catching a leak](12-leak-soak.md) | 5.4 | pre-registered |
+| 12 | [A soak test catching a leak](12-leak-soak.md) | 5.4 | done: the leak went to swap; checkout 36% slower after 30 min |
 
 ## Rules every experiment follows
 

@@ -55,6 +55,8 @@ Upstream's memory limits are kept, except for these:
 | grafana | 175M | **512M, `GOMEMLIMIT=448MiB`** | 92% of its limit at idle; rendering a lab dashboard restarted it 7 times in 15 min (Phase 3). Not in the request path |
 | prometheus | 200M | **512M** (from 2026-12-11) | Reached its limit after two hours of runs and spent most of a core on garbage collection ([experiment 07](experiments/07-run-to-run-variance.md#5-analysis)). Not in the request path, but it shares the Docker VM's CPUs |
 
+**Every memory limit comes with the same again in swap.** Neither upstream nor this lab sets `memswap_limit`, so Docker allows swap up to the memory limit on top of it (`MemorySwap` = 2 × `Memory` for all 27 limited containers, checked 2026-12-15). A container that reaches its limit is first pushed into swap and only killed when that is full too. The lab's memory metrics don't include swap ([experiment 12](experiments/12-leak-soak.md#5-analysis)).
+
 No service has a CPU limit (upstream sets none), so any container can use all 16 vCPUs. Experiments that need saturation add CPU limits explicitly and record them. The manifest's `resource_limits` lists every service's effective limits.
 
 ## Metric resolution
