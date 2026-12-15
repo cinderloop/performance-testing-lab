@@ -23,7 +23,7 @@ Which experiment backs each article topic: the headline result, the chart and th
 
 ## Part 3: Diagnosing (Phase 5)
 
-In progress.
+Complete (2026-12-16). Reports follow [the report template](reports/TEMPLATE.md).
 
 | Topic | Experiment | Headline | Chart |
 |---|---|---|---|
