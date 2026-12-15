@@ -9,7 +9,7 @@ import pytest
 
 from perflab import compose
 from perflab.interventions import Intervention, failures, parse, set_flag, undo
-from perflab.paths import ROOT
+from perflab.paths import FLAGS_FILE, ROOT, UPSTREAM_DIR
 from perflab.runner import k6_command, overlay_record
 
 
@@ -153,6 +153,9 @@ def test_parse_flag_rejects(spec: str, message: str) -> None:
         parse(spec, FLAGS)
 
 
+@pytest.mark.skipif(
+    not (UPSTREAM_DIR / FLAGS_FILE).exists(), reason="needs the fetched demo (`make fetch`)"
+)
 def test_the_pinned_flag_file_parses() -> None:
     # Every flag the experiments use exists in the pinned demo with these variants.
     for spec in (
