@@ -304,7 +304,10 @@ def main(argv: list[str] | None = None) -> int:
         action="append",
         default=[],
         metavar="S:ACTION:SERVICE[:VALUE]",
-        help="change a service mid-run, e.g. 180:cpus:product-catalog:0.2 or 450:pause:cart",
+        help=(
+            "change a service mid-run, e.g. 180:cpus:product-catalog:0.2, 450:pause:cart"
+            " or 360:flag:paymentFailure:25%%"
+        ),
     )
     run_p.add_argument(
         "--k6-cpus", type=float, default=None, help="limit k6's own container CPU (experiment 06)"

@@ -2,26 +2,37 @@
 
 `perflab run --intervene 180:cpus:product-catalog:0.2 --intervene 360:cpus:product-catalog:0`
 limits product-catalog to 0.2 cores 180 s after k6's container starts and removes the limit at
-360 s. Every intervention lands in manifest.json with when it actually happened and whether it
-worked; a failed one makes the run invalid. Whatever is still applied when k6 ends is undone, and
-the next reset recreates the containers anyway.
+360 s. `--intervene 360:flag:paymentFailure:25%` sets a demo feature flag (a fault) to that
+variant at 360 s. Every intervention lands in manifest.json with when it actually happened and
+whether it worked; a failed one makes the run invalid. Whatever is still applied when k6 ends
+is undone, and the next reset recreates the containers and restores the flags anyway.
 
 "Worked" means `docker inspect` shows the change in effect afterwards, not just exit code 0:
 `docker update --cpus 0` exits 0 and changes nothing (Docker 29.8.2 reads 0 as "not given"), so
 a value of 0 is sent as Docker's full CPU count, which is no limit in effect.
+For a flag, "worked" means flagd itself resolves the flag to the new variant, read through the
+shop's /flagservice route as the services and k6 see it. The flag file is the pinned upstream one;
+the reset restores it from the upstream git checkout.
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 import threading
 import time
+import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from perflab.compose import APP_TIER
+from perflab.paths import FLAGS_FILE, UPSTREAM_DIR
+from perflab.reset import SHOP
 
-ACTIONS = ("cpus", "pause", "unpause")
+ACTIONS = ("cpus", "pause", "unpause", "flag")
+FLAG_OFF = "off"
+FLAG_WAIT_S = 10.0
 
 
 @dataclass(frozen=True)
@@ -48,6 +59,34 @@ class Intervention:
         return "{{.State.Paused}}", "true" if self.action == "pause" else "false"
 
 
+def flag_variants(path: Path | None = None) -> dict[str, list[str]]:
+    """Each flag in the demo's flag file and the variants it accepts."""
+    raw = json.loads((path or UPSTREAM_DIR / FLAGS_FILE).read_text())
+    return {name: sorted(f["variants"]) for name, f in raw["flags"].items()}
+
+
+def set_flag(name: str, variant: str, path: Path | None = None) -> None:
+    """Point the flag's defaultVariant at `variant`; flagd watches the file and reloads it."""
+    p = path or UPSTREAM_DIR / FLAGS_FILE
+    raw = json.loads(p.read_text())
+    raw["flags"][name]["defaultVariant"] = variant
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(raw, indent=2) + "\n")
+    tmp.replace(p)
+
+
+def resolved_flag(name: str) -> str | None:
+    """The variant flagd serves for `name` right now."""
+    req = urllib.request.Request(
+        f"{SHOP}/flagservice/flagd.evaluation.v1.Service/ResolveAll",
+        data=b"{}",
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=5) as r:
+        variant: str | None = json.load(r)["flags"].get(name, {}).get("variant")
+    return variant
+
+
 def host_cpus() -> int:
     """CPUs available to Docker (the VM's count on macOS)."""
     out = subprocess.run(
@@ -56,8 +95,11 @@ def host_cpus() -> int:
     return int(out.stdout.strip())
 
 
-def parse(spec: str) -> Intervention:
-    """SECONDS:ACTION:SERVICE[:VALUE], e.g. 180:cpus:product-catalog:0.2 or 450:pause:cart."""
+def parse(spec: str, flags: dict[str, list[str]] | None = None) -> Intervention:
+    """SECONDS:ACTION:SERVICE[:VALUE], e.g. 180:cpus:product-catalog:0.2 or 450:pause:cart.
+
+    For `flag`, SERVICE is the flag's name and VALUE one of its variants: 360:flag:adHighCpu:on.
+    """
     parts = spec.split(":")
     if len(parts) not in {3, 4}:
         raise ValueError(f"{spec!r}: expected SECONDS:ACTION:SERVICE[:VALUE]")
@@ -71,6 +113,13 @@ def parse(spec: str) -> Intervention:
         raise ValueError(f"{spec!r}: time must be >= 0")
     if action not in ACTIONS:
         raise ValueError(f"{spec!r}: action must be one of {', '.join(ACTIONS)}")
+    if action == "flag":
+        known = flag_variants() if flags is None else flags
+        if service not in known:
+            raise ValueError(f"{spec!r}: {service!r} isn't a flag in the demo's flag file")
+        if value not in known[service]:
+            raise ValueError(f"{spec!r}: {service} accepts {', '.join(known[service])}")
+        return Intervention(at_s, action, service, value)
     if service not in APP_TIER:
         raise ValueError(f"{spec!r}: {service!r} isn't an app-tier service")
     if action == "cpus":
@@ -97,6 +146,9 @@ def undo(applied: list[Intervention]) -> list[Intervention]:
         limits = [iv for iv in mine if iv.action == "cpus"]
         if limits and float(limits[-1].value or 0) != 0:
             out.append(Intervention(0, "cpus", service, "0"))
+        flags = [iv for iv in mine if iv.action == "flag"]
+        if flags and flags[-1].value != FLAG_OFF:
+            out.append(Intervention(0, "flag", service, FLAG_OFF))
     return out
 
 
@@ -149,6 +201,9 @@ class Scheduler(threading.Thread):
         }
 
     def _apply(self, iv: Intervention, cleanup: bool = False) -> None:
+        if iv.action == "flag":
+            self._apply_flag(iv, cleanup)
+            return
         container = self.containers.get(iv.service, iv.service)
         cmd = iv.command(container, self.host_cpus)
         at = time.time()
@@ -172,6 +227,36 @@ class Scheduler(threading.Thread):
                 "after_k6_start_s": round(at - self.start_epoch, 3),
                 "in_effect": seen,
                 "ok": proc.returncode == 0 and seen == expected,
+                "error": error,
+            }
+        )
+
+    def _apply_flag(self, iv: Intervention, cleanup: bool) -> None:
+        at = time.time()
+        seen: str | None = None
+        error: str | None = None
+        try:
+            set_flag(iv.service, iv.value or FLAG_OFF)
+            while True:
+                seen = resolved_flag(iv.service)
+                if seen == iv.value or time.time() - at > FLAG_WAIT_S:
+                    break
+                time.sleep(0.1)
+        except (OSError, ValueError, KeyError) as e:
+            error = str(e)
+        ok = error is None and seen == iv.value
+        if error is None and not ok:
+            error = f"not in effect after {FLAG_WAIT_S:g} s: flagd serves {seen}"
+        self.records.append(
+            {
+                **self._describe(iv),
+                "cleanup": cleanup,
+                "command": ["set_flag", iv.service, iv.value],
+                "at_epoch": round(at, 3),
+                "after_k6_start_s": round(at - self.start_epoch, 3),
+                "in_effect": seen,
+                "in_effect_after_s": round(time.time() - at, 3),
+                "ok": ok,
                 "error": error,
             }
         )

@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 
 from perflab import compose
-from perflab.interventions import Intervention, failures, parse, undo
+from perflab.interventions import Intervention, failures, parse, set_flag, undo
 from perflab.paths import ROOT
 from perflab.runner import k6_command, overlay_record
 
@@ -128,3 +129,52 @@ def test_overlay_record_accepts_relative_and_absolute_paths(
     monkeypatch.chdir(ROOT)
     assert overlay_record(Path(rel)) == overlay_record(ROOT / rel)
     assert overlay_record(Path(rel))["path"] == rel
+
+
+FLAGS = {"paymentFailure": ["10%", "25%", "off"], "adHighCpu": ["off", "on"]}
+
+
+def test_parse_flag() -> None:
+    assert parse("360:flag:paymentFailure:25%", FLAGS) == Intervention(
+        360, "flag", "paymentFailure", "25%"
+    )
+
+
+@pytest.mark.parametrize(
+    ("spec", "message"),
+    [
+        ("360:flag:noSuchFlag:on", "isn't a flag"),
+        ("360:flag:adHighCpu:maybe", "accepts off, on"),
+        ("360:flag:adHighCpu", "accepts off, on"),
+    ],
+)
+def test_parse_flag_rejects(spec: str, message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        parse(spec, FLAGS)
+
+
+def test_the_pinned_flag_file_parses() -> None:
+    # Every flag the experiments use exists in the pinned demo with these variants.
+    for spec in (
+        "1:flag:paymentFailure:25%",
+        "1:flag:productCatalogLockContention:on",
+        "1:flag:adHighCpu:on",
+        "1:flag:recommendationCacheFailure:on",
+        "1:flag:kafkaQueueProblems:on",
+        "1:flag:emailMemoryLeak:100x",
+    ):
+        assert parse(spec).action == "flag"
+
+
+def test_undo_turns_flags_back_off() -> None:
+    on = Intervention(1, "flag", "adHighCpu", "on")
+    off = Intervention(2, "flag", "adHighCpu", "off")
+    assert undo([on]) == [Intervention(0, "flag", "adHighCpu", "off")]
+    assert undo([on, off]) == []
+
+
+def test_set_flag_changes_only_the_default_variant(tmp_path: Path) -> None:
+    f = tmp_path / "flags.json"
+    f.write_text(json.dumps({"flags": {"adHighCpu": {"defaultVariant": "off", "x": 1}}}))
+    set_flag("adHighCpu", "on", f)
+    assert json.loads(f.read_text()) == {"flags": {"adHighCpu": {"defaultVariant": "on", "x": 1}}}

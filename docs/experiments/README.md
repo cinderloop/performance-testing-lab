@@ -14,6 +14,7 @@ Each experiment answers one measurement question with runs from this lab. **The 
 | 08 | [SLO-based thresholds](08-slo-thresholds.md) | 4.8 | done: SLOs fail a run, baseline limits warn |
 | 09 | [Bottleneck hunt](09-bottleneck-hunt.md) | 5.1 | done: the database's memory limit breaks first |
 | 10 | [Observer effect](10-observer-effect.md) | 5.2 | done: full tracing made the API p95 13% slower |
+| 11 | [Fault injection](11-fault-injection.md) | 5.3 | pre-registered |
 
 ## Rules every experiment follows
 

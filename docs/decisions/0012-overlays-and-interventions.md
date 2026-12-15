@@ -38,3 +38,11 @@ The experiment 01/02 runs found that `docker update --cpus 0` exits 0 and leaves
 Since then:
 - a value of 0 is sent as `--cpus <Docker's CPU count>` (16 in this lab's VM), which is no limit in effect;
 - every intervention, and the clean-up at the end of a run, is checked with `docker inspect`. A change that isn't in effect fails, and makes the run invalid.
+
+## Amendment (2026-12-15): feature flags as interventions
+
+Fault injection (experiment 11) needs a fault to start at a known moment mid-run. A fourth action does that: `--intervene 360:flag:paymentFailure:25%` sets the demo's feature flag to that variant 360 s after k6 starts.
+- **How:** the runner rewrites the flag's `defaultVariant` in the pinned upstream flag file (`demo/.upstream/src/flagd/demo.flagd.json`). flagd watches that file; in tests it served the new variant within 0.8 s. The flag-UI's own form isn't used, so nothing depends on its HTTP API.
+- **"In effect"** means flagd itself resolves the flag to the new variant, read through the shop's `/flagservice` route, as k6 and the services see it. The runner polls for up to 10 s and records the variant it saw and how long it took. Not in effect after 10 s fails the intervention, which makes the run invalid.
+- **Clean-up:** a flag still not `off` when k6 ends is set back to `off`, checked the same way. The next reset also restores the whole file from the upstream git checkout and checks every flag is on its pinned default.
+- **Not covered:** when each service notices the change. Services learn of it through flagd's event stream or their own polling (product-catalog checks its lock-contention flag every 10 s), so the fault starts a little after the flag does. Analysis times detection from the flag change.
