@@ -49,7 +49,7 @@ make down                                            # stop the demo and delete 
 
 ## The labs, in a suggested order
 
-Each lab is a page with the question, the prediction, the runs, what happened, and a "Reproduce it yourself" section with the exact commands.
+Each lab is a page with the question, the prediction, the runs, what happened, and a "Reproduce it yourself" section with the exact commands. Every lab's commands were rerun from a reset state before release, one run per configuration: [docs/lab-verification.md](docs/lab-verification.md).
 
 | # | Lab | What you'll see |
 |---|---|---|
