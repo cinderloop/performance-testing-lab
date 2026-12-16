@@ -1,0 +1,9 @@
+run 20261216T133504Z-k6-saturation-4f1a: 739.3 s
+  requests                   305917 (413.8/s)
+  failed requests            9073 (2.97%)
+  duration, successes        n=296844  med=6.3  p95=293.5  p99=402.1  max=7460.9 ms
+  duration, failures         n=9073  med=118.0  p95=495.5  p99=799.4  max=1396.8 ms
+  checks passed              548097/566176
+  iterations                 19282, dropped 0
+  thresholds passed
+  (raw per-request data: k6-raw.json.gz; use it, not these per-run percentiles)
