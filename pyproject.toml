@@ -1,6 +1,6 @@
 [project]
 name = "perflab"
-version = "0.1.0"
+version = "1.0.0"
 description = "Runner, reset protocol and manifest tooling for the k6 + OpenTelemetry Demo performance lab"
 readme = "README.md"
 license = "MIT"
