@@ -59,7 +59,7 @@ The profiler runs privileged with the host PID namespace and costs about 0.02 co
 
 ## Amendment, 2026-12-11: Prometheus gets 512 MB
 
-Upstream's 200M wasn't enough for a long batch. In [experiment 07](../experiments/07-run-to-run-variance.md#5-analysis), Prometheus reached the limit after two hours of runs, and its garbage collector used 0.6–0.9 cores through the last two runs while the shop got slower. The reset protocol doesn't restart Prometheus, so its memory carries over from run to run.
+Upstream's 200M wasn't enough for a long batch. In [experiment 07](../experiments/07-run-to-run-variance.md#5-analysis), Prometheus reached the limit after two hours of runs, and its CPU use rose to 0.6–0.9 cores through the last two runs while the shop got slower, consistent with heavy garbage collection (not measured directly). The reset protocol doesn't restart Prometheus, so its memory carries over from run to run.
 
 The lab now gives it **512M**. Prometheus sets its own `GOMEMLIMIT` to 90% of that.
 

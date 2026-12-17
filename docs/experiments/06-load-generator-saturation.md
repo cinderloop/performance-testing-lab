@@ -88,7 +88,7 @@ Average CPU hides this. Docker enforces the limit in 100 ms slices. k6 runs on m
 
 It fits Envoy's timing too, which was 1.6× the control's from the start. Envoy's figure also includes time spent sending the response to a slow reader, so it isn't a clean measure of the shop.
 
-**k6's own output gave no warning.** For the first 5 minutes, limited runs had no errors, no dropped sessions and every session on schedule. A tester would have reported "the shop's p95 is 90 ms and it falls over at 0.9 × B". Both statements are wrong, and the tool caused both.
+**k6's own output gave no warning.** For the first 5 minutes, limited runs had no errors and no dropped sessions. Those counts can't show whether each session started on time, and the request bursts above show the traffic came out unevenly. A tester would have reported "the shop's p95 is 90 ms and it falls over at 0.9 × B". Both statements are wrong, and the tool caused both.
 
 **Rules for a trustworthy load generator:**
 1. **Don't put a CPU limit on it.** If you must (a Kubernetes pod, a shared CI runner), check throttling, not average CPU. Here 16% of periods throttled was already enough to ruin the results; what level is safe wasn't tested.
@@ -135,6 +135,7 @@ uv run python -m analysis.experiments.e06_k6_saturation   # edit LIMITED and CON
 
 ## 8. Deviations
 
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): "every session on schedule" wasn't measured (sessions per window weren't compared with the plan) and is removed. No figure or conclusion changed.
 - **Added after seeing the results, labelled exploratory:** the burst sizes, and the catalogue's own timings.
 - **H2's starting value turned out to be unusable.** It assumed k6 would be healthy at 150–240 s, and it wasn't. H2 is reported as not confirmed rather than redefined.
 - **Monitoring check:** Prometheus stayed at about 0.007 cores in all six runs. Afterwards its heap was 236 MB, above the old limit, at under 1% CPU. So the 512 MB limit ([ADR 0011 amendment](../decisions/0011-observability.md#amendment-2026-12-11-prometheus-gets-512-mb)) did its job for this batch.

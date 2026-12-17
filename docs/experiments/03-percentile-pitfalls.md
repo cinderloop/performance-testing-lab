@@ -67,7 +67,7 @@ Numbers: [`data/03-percentile-pitfalls.json`](data/03-percentile-pitfalls.json).
 
 ## 5. Analysis
 
-**H1 confirmed: with large, similar runs, averaging per-run percentiles is harmless.**
+**H1 confirmed: with large, similar runs, averaging per-run percentiles introduced little error.**
 - For every endpoint with more than 10,000 requests per run, the mean of per-run p95s is within 0.33% of the pooled p95, and p99 within 0.5%.
 - Five identical runs at steady load are close enough to one distribution that the shortcut works. It's still the wrong method ([ADR 0007](../decisions/0007-statistics-unit.md)), but here it isn't the one that hurts.
 
@@ -93,7 +93,7 @@ Numbers: [`data/03-percentile-pitfalls.json`](data/03-percentile-pitfalls.json).
 **Summary of what to do:**
 - Pool raw data for distributions.
 - Report per endpoint and per phase.
-- Weight by requests if you must combine.
+- If you need an overall percentile, pool the raw data or merge compatible histograms. Percentiles of parts can't generally be combined into it, not even with a weighted average.
 - Never average percentiles of parts that differ: endpoints, phases, or windows under changing load.
 
 ## 6. Limitations
@@ -126,4 +126,6 @@ To use your own runs, edit `RUNS` and `SPIKE` at the top of the script. Any five
 
 ## 8. Deviations
 
-None.
+None in the method.
+
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): the summary advised weighting percentiles by request count when combining them, which still doesn't give the combined percentile; it now says to pool raw data or merge histograms. H1's heading said "harmless" and now says "introduced little error". No figure changed.

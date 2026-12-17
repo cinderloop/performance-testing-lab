@@ -56,7 +56,7 @@ Each lab is a page with the question, the prediction, the runs, what happened, a
 | 0 | [Scenarios](docs/scenarios.md) and [observability](docs/observability.md) | the six load shapes, their baselines, and the dashboards |
 | 1 | [05 Warm-up](docs/experiments/05-warm-up.md) | the median settles in two minutes; the p95 barely warms up |
 | 2 | [07 Run-to-run variance](docs/experiments/07-run-to-run-variance.md) | how small a change you can detect, and why runs, not requests, are the unit |
-| 3 | [03 Percentile pitfalls](docs/experiments/03-percentile-pitfalls.md) | when averaging percentiles is wrong, and when it's harmless |
+| 3 | [03 Percentile pitfalls](docs/experiments/03-percentile-pitfalls.md) | when averaging percentiles is wrong, and when it does little harm |
 | 4 | [04 Little's Law](docs/experiments/04-littles-law.md) | concurrency, throughput and latency tied together |
 | 5 | [01 Open vs closed](docs/experiments/01-open-vs-closed.md) and [02 Coordinated omission](docs/experiments/02-coordinated-omission.md) | the same outage, reported very differently by two workload models |
 | 6 | [06 Load generator saturation](docs/experiments/06-load-generator-saturation.md) | a starved k6 reporting a slow shop that wasn't |

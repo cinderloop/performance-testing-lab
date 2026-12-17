@@ -88,7 +88,7 @@ In B, product-catalog was throttled in 10–11% of CFS periods in every run, as 
 **The largest source of variation was the lab's own monitoring.** This is a post-hoc finding; the pre-registered results above keep all ten runs.
 - About 6 minutes into run 9, A's p95 rose from about 7.6 to 8.2 ms and stayed up. Run 10, a B run, was slow from its start. Even feature-flag calls, which have nothing to do with the catalogue, had medians 3–4% higher than in runs 1–8.
 - Prometheus's CPU use rose at the same time: under 0.03 cores on average in runs 1–8, then 0.61 in run 9 and 0.89 in run 10.
-- Straight after the batch, with no load running, it was still using about one core. It had reached its 200 MiB memory limit: a Go heap of about 171 MB against a 189 MB `GOMEMLIMIT`, so the garbage collector was running almost continuously.
+- Straight after the batch, with no load running, it was still using about one core. It had reached its 200 MiB container memory limit. Its Go heap was about 171 MB against a 189 MB `GOMEMLIMIT`, which covers all of Go's runtime memory, not only the heap. The CPU use is consistent with heavy garbage collection under memory pressure; GC activity wasn't measured directly.
 - The reset protocol doesn't restart Prometheus, so its memory use builds up from run to run.
 - The timing is strong evidence, not proof: nobody has repeated the runs with the limit raised. From 2026-12-11 the lab gives Prometheus 512 MB ([ADR 0011 amendment](../decisions/0011-observability.md#amendment-2026-12-11-prometheus-gets-512-mb)).
 
@@ -103,14 +103,16 @@ Without the last pair (exploratory, 4 runs against 4):
 | Permutation p | 0.048 | 0.029 (the smallest possible with 4 against 4) |
 
 - **H1 and H2 landed in their predicted ranges for the wrong reason.** I expected ordinary scheduling and GC noise of 2–6%. The ordinary noise was about 1%, and one fault supplied the rest.
-- **The estimate of B's effect barely moved** (7.7% against 6.4%), because interleaving put one disturbed run in each configuration. Had all five A runs come first, both disturbed runs would have been B's, and the fault would have counted as part of B's slowdown.
+- **The estimate of B's effect barely moved** (7.7% against 6.4%), because interleaving put one disturbed run in each configuration. If the same fault had struck at the same point in a design that ran all five A runs first, both disturbed runs would have been B's, and the fault would have counted as part of B's slowdown.
 - **Every validity check passed.** Power, thermal state, sleep, heavy apps and the reset were all fine. The checks watch the laptop, not the monitoring stack.
 
 **H3: the slowdown is real but smaller than one calibration run suggested** (7.7% against 22%). B was slower in all five pairs, but the pre-registered test ignores pairing, and the slow ninth run (an A) lies above four of the five B runs. With an MDD of 7.5%, this was a 7.7% effect measured by a test that finds 7.5% effects about 80% of the time.
 
-**The choice of statistic mattered more than the number of runs.** The same change was +7.7% on the group's p95 (p = 0.048), +64.5% on the p95 of recommendations (p = 0.008), and invisible in the overall median (+0.7%, p = 0.67). The group's p95 blends endpoints with very different speeds (A's p95 runs from 1.8 ms for currency to 20.5 ms for recommendations), which hides most of the effect on any one of them.
+*Exploratory cross-check, added 2026-12-18:* the pre-registered test treats the ten runs as exchangeable, which pairing and the monitoring drift make questionable. An exact paired sign-flip permutation test (five pairs, B slower in all five) gives p = 2/32 = 0.0625, the smallest it can give with five pairs, so it can't confirm the result at 5% either.
 
-**H4: pooling requests gives false precision.** Treating 790,826 requests as independent puts A's p95 between 7.46 and 7.51 ms. None of the five A runs falls inside that interval. Requests in one run share that run's conditions, so more of them don't average those conditions away.
+**The choice of statistic changed how clearly the slowdown showed.** The same change was +7.7% on the group's p95 (p = 0.048), +64.5% on the p95 of recommendations (p = 0.008), and invisible in the overall median (+0.7%, p = 0.67). The group's p95 blends endpoints with very different speeds (A's p95 runs from 1.8 ms for currency to 20.5 ms for recommendations), which hides most of the effect on any one of them.
+
+**H4: pooling requests gives false precision.** Treating 790,826 requests as independent puts A's p95 between 7.46 and 7.51 ms. It's 9.3 times narrower than the run-level interval because it ignores the variation that requests from one run share. Requests in one run share that run's conditions, so more of them don't average those conditions away.
 
 **Page p95 varies for another reason, not explained here.** Runs 1–8 sit either near 2.7 ms or near 3.5 ms, with nothing between, in both configurations.
 
@@ -158,6 +160,7 @@ uv run python -m analysis.experiments.e07_variance   # edit A, B and DISTURBED t
 
 ## 8. Deviations
 
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): the Prometheus garbage-collection wording, the interleaving counterfactual and "the choice of statistic mattered more than the number of runs" are softened to what the evidence shows; the argument that no A run falls inside the request-level interval is replaced; a paired cross-check is added, labelled exploratory. No figure changed.
 - **The first B run was discarded and repeated** (`20261210T122544Z-load-5405`). The runner crashed after the load finished, while writing `manifest.json`: it couldn't record an overlay given as a relative path. Without a manifest the run isn't evidence. It was discarded for that reason alone, before any A/B comparison was computed, although its overall steady p95 (7.2 ms) had been seen in the log. The remaining runs continue the A B order with the fixed runner; the fix only changes how the overlay's path is recorded.
 - **The run 9 and 10 disturbance was found after seeing the results.** It isn't grounds for discarding valid runs, so the pre-registered analysis keeps all ten. Everything that leaves them out is labelled exploratory.
 - **Added after seeing the results, also exploratory:** the per-pair differences, the `api` group's p99, and Prometheus's CPU use.

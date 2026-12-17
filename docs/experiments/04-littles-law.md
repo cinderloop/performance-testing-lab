@@ -9,6 +9,8 @@ Does the concurrency measured in this lab match Little's Law, L = λ × W? Where
 
 ## 2. Hypothesis and expected outcome
 
+On this page L is Little's L, the mean number in the system, not the lab's normal load level (called L elsewhere in the lab).
+
 L = λ × W holds for any stable system, whatever the arrival pattern or service-time distribution, as long as the counting is consistent. A gap between the measured L and λ × W therefore says something about the *measurement* (sampling, window edges, what counts as "in the system"), not about the system.
 
 At the **session level**:
@@ -16,7 +18,7 @@ At the **session level**:
 - λ is sessions completed per second.
 - W is the mean `iteration_duration`.
 
-**H1. Steady load holds to within 5%.** Over the steady phase of the load baseline at L = 1186 sessions/min, measured L / (λ × W) is within **0.95–1.05**. I expect a small *positive* bias: measured above predicted, because the gauge counts a VU as active while k6 is handing it its next iteration. The same holds in each 60 s window of the soak baseline's steady hour.
+**H1. Steady load holds to within 5%.** Over the steady phase of the load baseline at normal load (1186 sessions/min), measured L / (λ × W) is within **0.95–1.05**. I expect a small *positive* bias: measured above predicted, because the gauge counts a VU as active while k6 is handing it its next iteration. The same holds in each 60 s window of the soak baseline's steady hour.
 
 **H2. Think time dominates.** At the request level, L_http = request rate × mean request duration. That's the mean number of requests actually in flight. I expect L_http to be **under 5% of the session-level L**: almost all of a VU's time is spent in think time (1–3 s between pages), not waiting for the shop. This is why the VU count is a poor proxy for load on the server.
 
@@ -139,5 +141,6 @@ The other two defaults (soak, stress) need those runs' `k6-raw.json.gz`. Get the
 
 ## 8. Deviations
 
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): the normal load level was written "L" in H1, the same letter as Little's L; it's now written out, and a note above says which L this page means.
 - 2026-12-02: H2's reasoning gives think time as "1–3 s between pages"; the journeys use **1–5 s** (`THINK_MIN_S`, `THINK_MAX_S`). The prediction (under 5%) and the method are unchanged.
 - 2026-12-02: the script takes run IDs as arguments (`--load`, `--soak`, `--stress`) so the lab section can use your own runs. The defaults are the runs above.

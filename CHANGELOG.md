@@ -4,6 +4,19 @@ All notable changes to this lab are documented here. The format follows [Keep a 
 
 Changes to pinned images or the demo version invalidate comparisons with earlier runs, so they are always listed, with the reason.
 
+## [Unreleased]
+
+### Changed
+
+- Wording corrections after an external review of the Part 2 article (2026-12-18). No data, figure or conclusion changed; each experiment page records its correction under Deviations.
+  - Percentiles: combining parts needs raw data or merged histograms; a weighted average of percentiles doesn't give the combined one (03).
+  - Coordinated omission: an open model avoids it between sessions, not within them, and only if the generator delivers its arrivals on time (02).
+  - Statistics: "no clear difference" rather than "no different" (01); a paired cross-check (p = 0.0625) and softer claims about interleaving and the choice of statistic (07).
+  - Evidence: unmeasured claims removed or hedged, such as "every session on schedule" (06) and continuous garbage collection in Prometheus (07, ADR 0011).
+  - Thresholds: error limits are the more sensitive signal at these settings, not proof that failures came before slowdowns (08, scenarios); the breakpoint figures now compare like with like.
+  - Notation: experiment 04 now separates Little's L from the normal load level.
+  - What to expect: the "should hold on any machine" table now separates each principle from what depends on the environment.
+
 ## [1.0.0] - 2026-12-18
 
 The first complete version of the lab, built in seven phases from 2026-11-19 to 2026-12-18.
@@ -26,4 +39,5 @@ The first complete version of the lab, built in seven phases from 2026-11-19 to 
 - k6 re-resolves DNS every second instead of every 5 minutes (ADR 0001 amendment, after a corrupted stress run).
 - A CPU-limit intervention of 0 is sent as the full CPU count, and every intervention is verified with `docker inspect` (ADR 0012 amendment, after experiment 01).
 
+[Unreleased]: https://github.com/cinderloop/performance-testing-lab/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/cinderloop/performance-testing-lab/releases/tag/v1.0.0

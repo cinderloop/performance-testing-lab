@@ -45,7 +45,9 @@ All three journeys work end to end, twice each: no failed requests, every check 
 
 ### Breakpoint: errors, not latency
 
-The baseline doesn't slow down as it approaches its limit; it **starts failing**. Success p95 stayed under 170 ms in every 10 s window of the run, while the error rate went from 0% to over 40%.
+As the baseline approaches its limit, it **starts failing** long before its latency limits are reached. Over the whole run, the API group's success p95 was 24.3 ms (all successes: 20.3 ms), well under its 200 ms limit, while 2.4% of requests failed, and over 40% in the worst 10 s windows. Latency did rise: the p95 of all successes reached 164 ms in its worst 10 s window, and the API group's 242 ms in one window, against about 7 ms at normal load. *(Corrected 2026-12-18: this said the baseline "doesn't slow down", which the window figures don't support.)*
+
+One request in this run, of 546,489, has a negative duration (−0.6 ms, `api_ads`), a k6 timing quirk. It doesn't affect any figure above.
 
 The cause is one container: **`astronomy-db`** (Postgres), with upstream's **80 MiB memory limit**. Each connection product-catalog opens is a Postgres backend process with its own memory. As the arrival rate climbs, the kernel's cgroup OOM killer kills a backend (first at about 2180/min, recovered in milliseconds), then from about 3000/min the container restarts repeatedly. While it's restarting, its name isn't in Docker's DNS, product-catalog fails with `no such host`, and the frontend returns 500 on every endpoint that reads the catalogue (product, product list, recommendations, cart, checkout). Endpoints that don't touch the database (pages, flags, ads, currency, shipping) had zero errors.
 
@@ -83,7 +85,7 @@ Container memory showed **no steady growth**. cart, checkout and product-catalog
 ## What these baselines mean
 
 - **The first bottleneck is a configuration limit, not CPU.** Every failure traced back to an upstream memory limit: the database at 80 MiB, Envoy at 90 MiB, the frontend at 250 MiB. No container was CPU-limited, and k6 never used more than 1.8 of 16 cores. On this laptop, the demo runs out of memory headroom long before compute.
-- **Errors, not slowdowns, are the failure signal.** In the breakpoint run, success p95 never went above 170 ms in any 10 s window, even in windows where over 40% of requests failed. A latency-only threshold would have passed it. That is why every latency threshold counts successes only, and the error rate is judged separately ([thresholds.md](thresholds.md)).
+- **Errors are the clearer failure signal.** In the breakpoint run, whole-run success latency stayed well inside its limits (API p95 24.3 ms against 200 ms) while 2.4% of requests failed overall and over 40% in the worst 10 s windows. Latency rose far above its usual level, but a latency-only threshold would have passed the run. That is why every latency threshold counts successes only, and the error rate is judged separately ([thresholds.md](thresholds.md)).
 - **These limits are kept** for the baseline. It's the demo as configured, and ADR 0003 only changed limits that failed at **idle**. Raising them and finding the next bottleneck is Phase 5.
 - **One run each.** Run-to-run variance is unknown until Phase 4.7. Until then, a difference between two runs isn't evidence of anything.
 

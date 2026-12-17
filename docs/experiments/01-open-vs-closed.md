@@ -117,7 +117,7 @@ Mean of 5 runs per model. CI: 95% bootstrap interval of the open − closed diff
 - **H4 confirmed** on both the whole run and the planned window to 570 s:
   - The closed model's error rate is 7× lower (0.26% against 1.89%).
   - Its combined p99 is about 13× lower (102 ms against 1,318 ms).
-  - Its success p95 is no different (p = 0.77), because successes alone hide the stall in both models.
+  - Its success p95 shows no clear difference (p = 0.77), because successes alone hide the stall in both models.
 
   A pass/fail threshold on the closed model's summary, such as "errors below 1%", would pass a shop that failed 1.9% of what the open model's users tried.
 
@@ -173,4 +173,5 @@ With the fixed runner (ADR 0012 amendment) the limit is really removed at 570 s,
   - The runner is fixed: 0 is sent as Docker's CPU count, and every intervention is checked with `docker inspect` ([ADR 0012 amendment](../decisions/0012-overlays-and-interventions.md#amendment-2026-12-03---cpus-0-doesnt-remove-a-limit)).
 - **The same bug affected the two calibration runs.** Their final `cpus 0` clean-up didn't remove the limit either. That's why "the restart loop outlasted the CPU limit" in section 2 is wrong: the limit never ended. The calibration's 0.24-core figures themselves are unaffected.
 - **Corrections, 2026-12-10:** section 5 gave a session length of 50 s (it's about 7 s) and 1–11 database restarts by 390 s (it was 1–6), and section 4 missed two later restarts. No measured figure or conclusion changed.
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): "no different (p = 0.77)" became "no clear difference": a non-significant test doesn't show the two are equal. No figure or conclusion changed.
 - **Measures added after seeing the results, labelled exploratory:** astronomy-db restarts per run, and the error rate in `recovery_1`. Both are in the method's per-phase list, but no hypothesis was registered on them.

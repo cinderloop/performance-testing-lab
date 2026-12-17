@@ -84,7 +84,7 @@ How the requests started during the stall ended (sum of 5 runs per model):
 - the closed model recorded 530 bad requests and the open model 3,707;
 - the closed model's whole-run p99 stayed around 100 ms.
 
-The closed test didn't measure better. It measured less, because its virtual users waited politely instead of arriving as real users do. Tools that "correct" for this (HdrHistogram's expected-interval correction, for instance) fill in the missing samples after the fact. An open model doesn't need correcting, because it never stops sending.
+The closed test didn't measure better. It measured less, because its virtual users waited politely instead of arriving as real users do. Tools that "correct" for this (HdrHistogram's expected-interval correction, for instance) fill in the missing samples after the fact. An open model avoids the omission between sessions, because new sessions start on schedule whatever happens to earlier ones. It doesn't remove it inside a session, where each request still waits for the one before, and it relies on the load generator delivering its arrivals on time, which experiments 04 and 06 show isn't guaranteed.
 
 ## 6. Limitations
 
@@ -120,4 +120,5 @@ uv run perflab run --require-valid --experiment stall $iv experiments/degrade-cl
 ## 8. Deviations
 
 - **H2's measure was saturated** at the 10 s timeout in both models. It's reported as not confirmed. The p90 and the count of failed-or-slow requests are added as exploratory measures, chosen after seeing the results.
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): "an open model doesn't need correcting, because it never stops sending" overstated it, and is replaced in section 5. No figure or conclusion changed.
 - **The CPU limit in experiment 01 wasn't removed at 570 s** (experiment 01, [Deviations](01-open-vs-closed.md#8-deviations)). This affects only the whole-run figures (H3); the figures up to 570 s are given beside them.

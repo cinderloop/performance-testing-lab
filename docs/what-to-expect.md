@@ -46,20 +46,22 @@ The first `make up` pulls about 11 GB of images (about 6 minutes on a fast conne
 
 **The numbers won't.** Latencies, request rates, the breakpoint (2966 sessions a minute here), CPU in cores and times to detect all depend on this laptop, this Docker VM and this demo version. Use them to compare runs on one machine, never as capacity claims ([environment](environment.md)).
 
-**The shape of each result should.** These follow from how the tools and the system work, not from this hardware:
+**The principles behind each result should.** They follow from how the tools, queues and system work, not from this hardware. How strongly each shows up depends on your system:
 
-| Result | Should hold because |
+| General principle | What depends on your environment |
 |---|---|
-| A closed workload model under-reports an outage, and records far fewer of its slow requests (01, 02) | Closed-model users wait for each response before sending the next, so a stall slows the load itself |
-| Averaging percentiles is wrong when the sets differ in size or shape; pooling raw data is right (03) | Arithmetic, not hardware |
-| Little's Law holds at steady state and breaks while a system is not keeping up (04) | It's an identity about queues |
-| The median warms up more than the p95; how long depends on the system (05) | Caches and JITs speed up the common path first |
-| A load generator short of CPU reports wrong latencies before it reports anything else (06) | k6's timings include its own scheduling delays |
-| Requests aren't independent samples: compare runs, not requests (07) | Requests in one run share that run's conditions |
-| Error limits catch failures that latency limits miss (08) | Failures are often fast |
-| The first bottleneck is often a configured limit, not CPU (09) | True of this demo's defaults; check yours with RED then USE |
-| Tracing costs latency as well as CPU (10) | Spans are created on the request path; how much depends on the language and SDK |
-| A single pass/fail gate misses faults that RED and USE see (11) | Rare journeys and off-path work barely move whole-run averages |
-| A leak shows as a slope long before it shows as a failure, and Docker's default swap hides the limit (12) | Docker allows swap equal to the memory limit unless `memswap_limit` is set |
+| A closed workload model couples throughput to response time, so it records less of a stall (01, 02) | How far throughput falls, which depends heavily on think time |
+| Percentiles of parts can't generally be combined into the overall percentile; pool raw data or merge histograms (03) | How large the error is, and in which direction |
+| Little's Law relates consistently measured long-run averages (04) | How closely it fits over a short window, or during a transient |
+| Warm-up can affect different parts of the latency distribution differently (05) | Which percentiles move, and for how long |
+| A resource-starved load generator can distort its measurements before errors or dropped sessions appear (06) | Which symptoms appear first |
+| Requests in one run share its conditions, so they aren't independent samples: compare runs, not requests (07) | How much results vary from run to run |
+| Latency alone can hide failed requests; error limits catch what latency limits miss (02, 08) | Whether the failures are fast or slow |
+| The first bottleneck is often a configured limit rather than raw CPU (09) | Which limit it is; check yours with RED, then USE |
+| Tracing costs latency as well as CPU, because spans are created on the request path (10) | How much, which depends on the language and SDK |
+| A single whole-run pass/fail gate can miss faults that RED and USE see (11) | Which faults slip through; rare journeys and off-path work move whole-run averages least |
+| A leak shows as a slope long before it shows as a failure (12) | When and how it fails; Docker allows swap equal to the memory limit unless `memswap_limit` is set, which can hide the limit |
+
+*Corrected 2026-12-18 after an external review: the table now separates each general principle from what depends on the environment, and no longer says a starved load generator reports wrong latencies "before anything else".*
 
 **Run-to-run noise is the number to measure first** on a new machine: repeat [experiment 07](experiments/07-run-to-run-variance.md) to learn how small a change you can detect ([adapting to your system](adapting-to-your-system.md)).

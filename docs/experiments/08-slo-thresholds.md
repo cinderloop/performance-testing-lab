@@ -47,7 +47,7 @@ The stress, spike, 01/02 and 06 scenarios don't set these limits in k6. This onl
 
 ## 5. Analysis
 
-**The error limit does most of the work.** Every run that fails at all fails on errors. In this shop an overload shows up as failures before it shows up as slowness, so the latency SLOs alone would have passed most of these runs.
+**The error limit does most of the work.** Every run that fails at all fails on errors. In these runs the error limit was broken while successful-request latency stayed within its SLOs, so the latency SLOs alone would have passed most of them. That shows which limit is more sensitive at these settings, not which degraded first: latency did rise in the overloaded runs.
 
 **0.1% instead of 1% matters.** The five closed-model runs of experiment 01 had 0.2–0.3% errors. The old 1% limit would have passed all of them, in spite of a 30-second outage in each.
 
@@ -78,4 +78,6 @@ To set warning limits for **your** machine:
 
 ## 8. Deviations
 
-None.
+None in the method.
+
+- **Corrections, 2026-12-18** (after an external review of the article that uses these results): "an overload shows up as failures before it shows up as slowness" read a threshold result as an order of events; it now says which limit was more sensitive. No figure changed.
